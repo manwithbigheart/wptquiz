@@ -1,0 +1,5674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevQuiz - Interactive Learning</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0f172a; color: #f1f5f9; }
+        .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); }
+        .option-btn { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .correct { background-color: #059669 !important; border-color: #34d399 !important; color: white; }
+        .wrong { background-color: #dc2626 !important; border-color: #f87171 !important; color: white; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+
+    <div id="topic-screen" class="max-w-5xl w-full">
+        <div class="text-center mb-12">
+            <h1 class="text-6xl font-extrabold tracking-tight mb-4 bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text text-transparent">
+                DevQuiz Master
+            </h1>
+            <p class="text-slate-400 text-lg">Select a technology to begin your assessment</p>
+        </div>
+
+        <div id="topic-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            </div>
+    </div>
+
+    <div id="quiz-screen" class="hidden max-w-3xl w-full glass-card rounded-3xl p-8 shadow-2xl relative overflow-hidden">
+        <div class="flex justify-between items-center mb-8">
+            <div class="flex items-center gap-3">
+                <span id="topic-badge" class="px-4 py-1.5 rounded-lg bg-blue-500/10 text-blue-400 text-xs font-bold uppercase tracking-widest border border-blue-500/20"></span>
+            </div>
+            <div class="text-slate-400 font-medium">
+                Q. <span id="q-current" class="text-white">1</span> of <span id="q-total">0</span>
+            </div>
+        </div>
+
+        <div class="w-full bg-slate-800 h-1.5 rounded-full mb-10">
+            <div id="progress-bar" class="bg-gradient-to-r from-blue-500 to-cyan-400 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <div id="question-area">
+            <h2 id="question-text" class="text-2xl font-bold mb-8 leading-snug"></h2>
+            <div id="options-grid" class="grid gap-4">
+                </div>
+        </div>
+
+        <div id="explanation-box" class="mt-8 p-5 rounded-2xl bg-blue-500/5 border border-blue-500/10 hidden">
+            <h4 class="text-blue-400 font-bold text-sm uppercase mb-2">Did you know?</h4>
+            <p id="explanation-text" class="text-slate-300 text-sm leading-relaxed"></p>
+        </div>
+
+        <button id="next-btn" class="hidden mt-10 w-full py-4 bg-white text-slate-900 hover:bg-slate-100 rounded-2xl font-extrabold text-lg transition-all transform active:scale-95 shadow-xl">
+            CONTINUE <i class="fas fa-chevron-right ml-2"></i>
+        </button>
+    </div>
+
+    <div id="result-screen" class="hidden max-w-md w-full glass-card rounded-3xl p-12 text-center shadow-2xl">
+        <div id="result-icon" class="text-6xl mb-6"></div>
+        <h2 class="text-3xl font-black mb-2">Quiz Finished!</h2>
+        <p class="text-slate-400 mb-8">You mastered <span id="result-topic" class="text-white font-bold"></span></p>
+        
+        <div class="bg-slate-800/50 py-6 rounded-2xl mb-8">
+            <div class="text-sm uppercase text-slate-500 font-bold mb-1">Your Score</div>
+            <div class="text-6xl font-black text-blue-400" id="final-score">0</div>
+        </div>
+        
+        <button onclick="location.reload()" class="w-full py-4 bg-slate-700 hover:bg-slate-600 rounded-2xl font-bold transition-all">
+            BACK TO TOPICS
+        </button>
+    </div>
+
+    <script>
+        /**********************************************************
+         * DATA REPLACEMENT SECTION
+         * Replace the arrays below with your JSON data
+         **********************************************************/
+        const quizDatabase = {
+            "html": [
+  {
+    "id": 1,
+    "question": "HTML is the standard language for creating Web pages.",
+    "options": {
+      "A": "scripting",
+      "B": "programming",
+      "C": "styling",
+      "D": "markup"
+    },
+    "answer": "D",
+    "explanation": "HTML is the standard markup language for creating Web pages."
+  },
+  {
+    "id": 2,
+    "question": "HTML stands for __________.",
+    "options": {
+      "A": "Hyperactive Text Markup Language",
+      "B": "Hyper Text Markup Language",
+      "C": "Hyper Text Machine Language",
+      "D": "None of these"
+    },
+    "answer": "B",
+    "explanation": "HTML stands for 'Hyper Text Markup Language'."
+  },
+  {
+    "id": 3,
+    "question": "Which is the correct syntax to include comment in an HTML document?",
+    "options": {
+      "A": "//",
+      "B": "/* Comment */",
+      "C": "// Comment //",
+      "D": ""
+    },
+    "answer": "D",
+    "explanation": "You can add comments to your HTML source by using the syntax ."
+  },
+  {
+    "id": 4,
+    "question": "Can we hide content using the comment?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "A",
+    "explanation": "Yes, the comments can be used to hide content."
+  },
+  {
+    "id": 5,
+    "question": "Can we hide inline content using the comment?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "A",
+    "explanation": "Yes, the comments can be used to hide inline content."
+  },
+  {
+    "id": 6,
+    "question": "Which element/tag defines a paragraph?",
+    "options": {
+      "A": "<p>",
+      "B": "<pre>",
+      "C": "<panel>",
+      "D": "None of the above"
+    },
+    "answer": "A",
+    "explanation": "The <p> tag/element defines a paragraph."
+  },
+  {
+    "id": 7,
+    "question": "Which tag/element defines the HTML document's body?",
+    "options": {
+      "A": "<HTML>",
+      "B": "<HTMLbody>",
+      "C": "<bdy>",
+      "D": "<body>"
+    },
+    "answer": "D",
+    "explanation": "The <body> element defines the HTML document's body."
+  },
+  {
+    "id": 8,
+    "question": "Which tag contains the meta information about the HTML page?",
+    "options": {
+      "A": "<html>",
+      "B": "<title>",
+      "C": "<head>",
+      "D": "<body>"
+    },
+    "answer": "C",
+    "explanation": "The <head> tag contains the meta information about the HTML page."
+  },
+  {
+    "id": 9,
+    "question": "Which tag is the root element of an HTML page?",
+    "options": {
+      "A": "<html>",
+      "B": "<title>",
+      "C": "<head>",
+      "D": "<body>"
+    },
+    "answer": "A",
+    "explanation": "The <html> tag is the root element of an HTML page."
+  },
+  {
+    "id": 10,
+    "question": "Who invented HTML?",
+    "options": {
+      "A": "Dave Raggett",
+      "B": "Tim Berners-Lee",
+      "C": "Denis Ritchie",
+      "D": "All of the above"
+    },
+    "answer": "B",
+    "explanation": "Tim Berners-Lee invented HTML in 1991."
+  },
+  {
+    "id": 11,
+    "question": "HTML tags with no content are called _______.",
+    "options": {
+      "A": "Special tags",
+      "B": "Advanced tags",
+      "C": "Empty tags",
+      "D": "Other tags"
+    },
+    "answer": "C",
+    "explanation": "HTML tags with no content are called empty tags. For example, the <br> tag, <hr> tag."
+  },
+  {
+    "id": 12,
+    "question": "Nested HTML Elements are allowed in HTML?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "A",
+    "explanation": "Yes, Nested HTML Elements (<p><b><u>Some text</u></b></p>) are allowed in HTML."
+  },
+  {
+    "id": 13,
+    "question": "Is HTML a case sensitive?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "B",
+    "explanation": "No, HTML is Not Case Sensitive."
+  },
+  {
+    "id": 14,
+    "question": "HTML headings are defined with the _______ tags.",
+    "options": {
+      "A": "<head1> to <head6>",
+      "B": "<p1> to <p6>",
+      "C": "<h1> to <h6>",
+      "D": "<h1> to <h3>"
+    },
+    "answer": "C",
+    "explanation": "HTML headings are defined with the <h1> to <h6> tags."
+  },
+  {
+    "id": 15,
+    "question": "Which tag is used to display a horizontal rule (horizontal line)?",
+    "options": {
+      "A": "<br>",
+      "B": "<hr>",
+      "C": "<hr>...</hr>",
+      "D": "<line>"
+    },
+    "answer": "B",
+    "explanation": "The <hr> tag is used to display a horizontal rule."
+  },
+  {
+    "id": 16,
+    "question": "What is the correct syntax of <hr> tag?",
+    "options": {
+      "A": "<hr>",
+      "B": "<hr />",
+      "C": "<hr></hr>",
+      "D": "All of the above"
+    },
+    "answer": "A and B",
+    "explanation": "Both <hr> and <hr /> can be used to display a horizontal line."
+  },
+  {
+    "id": 17,
+    "question": "Which tag is used to define a line break?",
+    "options": {
+      "A": "<\\n>",
+      "B": "<lr>",
+      "C": "<br>",
+      "D": "<br>...</br>"
+    },
+    "answer": "C",
+    "explanation": "The <br> tag is used to define a line break."
+  },
+  {
+    "id": 18,
+    "question": "What is the correct syntax of <br> tag?",
+    "options": {
+      "A": "<br>",
+      "B": "<br />",
+      "C": "<br></br>",
+      "D": "All of the above"
+    },
+    "answer": "A and B",
+    "explanation": "Both <br> and <br /> can be used to display a line break."
+  },
+  {
+    "id": 19,
+    "question": "Which tag is used to define preformatted text?",
+    "options": {
+      "A": "<pf>",
+      "B": "<p>",
+      "C": "<pre>",
+      "D": "<code>"
+    },
+    "answer": "C",
+    "explanation": "The <pre> tag is used to define preformatted text."
+  },
+  {
+    "id": 20,
+    "question": "Which HTML attribute is used to define styles of an element?",
+    "options": {
+      "A": "<style>",
+      "B": "<css>",
+      "C": "style",
+      "D": "css"
+    },
+    "answer": "C",
+    "explanation": "The style attribute is used to define the styles of an element."
+  },
+  {
+    "id": 21,
+    "question": "Which is the correct HTML statement to define the red color of the paragraph text?",
+    "options": {
+      "A": "<p style=\"color: #ff0000;\">",
+      "B": "<p style=\"color: red;\">",
+      "C": "Both A and B",
+      "D": "None of the above"
+    },
+    "answer": "C",
+    "explanation": "Both hexadecimal and named colors can be used in the style attribute."
+  },
+  {
+    "id": 22,
+    "question": "Which HTML tag is used to define bold text, without any extra importance?",
+    "options": {
+      "A": "<strong>",
+      "B": "<bold>",
+      "C": "<bolder>",
+      "D": "<b>"
+    },
+    "answer": "D",
+    "explanation": "The HTML <b> tag is used to define bold text, without any extra importance."
+  },
+  {
+    "id": 23,
+    "question": "Which HTML tag is used to define text with strong importance?",
+    "options": {
+      "A": "<strong>",
+      "B": "<bold>",
+      "C": "<bolder>",
+      "D": "<b>"
+    },
+    "answer": "A",
+    "explanation": "The HTML tag <strong> is used to define text with strong importance."
+  },
+  {
+    "id": 24,
+    "question": "Which HTML tag is used to define italic text?",
+    "options": {
+      "A": "<italic>",
+      "B": "<em>",
+      "C": "<i>",
+      "D": "<it>"
+    },
+    "answer": "C",
+    "explanation": "The HTML tag <i> is used to define italic text."
+  },
+  {
+    "id": 25,
+    "question": "Which HTML tag is used to define emphasized text?",
+    "options": {
+      "A": "<italic>",
+      "B": "<em>",
+      "C": "<i>",
+      "D": "<it>"
+    },
+    "answer": "B",
+    "explanation": "The HTML tag <em> is used to define emphasized text."
+  },
+  {
+    "id": 26,
+    "question": "Which HTML tag is used to define smaller text?",
+    "options": {
+      "A": "<normal>",
+      "B": "<span>",
+      "C": "<smaller>",
+      "D": "<small>"
+    },
+    "answer": "D",
+    "explanation": "The HTML tag <small> is used to define smaller text."
+  },
+  {
+    "id": 27,
+    "question": "Which HTML tag is used to define marked or highlighted text?",
+    "options": {
+      "A": "<mark>",
+      "B": "<highlight>",
+      "C": "<m>",
+      "D": "<highlighted>"
+    },
+    "answer": "A",
+    "explanation": "The HTML tag <mark> is used to define marked or highlighted text."
+  },
+  {
+    "id": 28,
+    "question": "Which HTML tag is used to define strike a line through deleted text?",
+    "options": {
+      "A": "<delete>",
+      "B": "<del>",
+      "C": "<deleted>",
+      "D": "<through>"
+    },
+    "answer": "B",
+    "explanation": "The HTML tag <del> is used to define strike a line through deleted text."
+  },
+  {
+    "id": 29,
+    "question": "Which HTML tag is used to define underline inserted text?",
+    "options": {
+      "A": "<underline>",
+      "B": "<text-decoration>",
+      "C": "<u>",
+      "D": "<ins>"
+    },
+    "answer": "D",
+    "explanation": "The HTML tag <ins> is used to define underline inserted text."
+  },
+  {
+    "id": 30,
+    "question": "Which HTML tag is used to define subscript text?",
+    "options": {
+      "A": "<sub>",
+      "B": "<subscript>",
+      "C": "<s>",
+      "D": "<subscripted>"
+    },
+    "answer": "A",
+    "explanation": "The HTML <sub> tag is used to define subscript text."
+  },
+  {
+    "id": 31,
+    "question": "Which HTML tag is used to define superscript text?",
+    "options": {
+      "A": "<sup>",
+      "B": "<superscript>",
+      "C": "<s>",
+      "D": "<superscripted>"
+    },
+    "answer": "A",
+    "explanation": "The HTML <sup> tag is used to define superscript text."
+  },
+  {
+    "id": 32,
+    "question": "Which is the correct HTML statement to display H20 in a paragraph?",
+    "options": {
+      "A": "<p>H<sup>2</sup>O</p>",
+      "B": "<p>H<ins>2</ins>O</p>",
+      "C": "<p>H<below>2</below>O</p>",
+      "D": "<p>H<sub>2</sub>O</p>"
+    },
+    "answer": "D",
+    "explanation": "The correct HTML statement to display H20 in a paragraph is: <p>H<sub>2</sub>O</p>"
+  },
+  {
+    "id": 33,
+    "question": "Which is the correct HTML statement to display HelloWorld in a paragraph?",
+    "options": {
+      "A": "<p>Hello<sup>World</sup></p>",
+      "B": "<p>Hello<top>World</top></p>",
+      "C": "<p>Hello<sub>World</sub></p>",
+      "D": "<p>Hello<above>World</above></p>"
+    },
+    "answer": "A",
+    "explanation": "The correct HTML statement to display HelloWorld in a paragraph is: <p>Hello<sup>World</sup></p>"
+  },
+  {
+    "id": 34,
+    "question": "Which is the correct HTML statement to display HelloHi! in a paragraph?",
+    "options": {
+      "A": "<p><del>Hello</del><ins>Hi!</ins></p>",
+      "B": "<p><strike>Hello</strike><ins>Hi!</ins></p>",
+      "C": "<p><cut>Hello</cut><ins>Hi!</ins></p>",
+      "D": "All of the above"
+    },
+    "answer": "A and B",
+    "explanation": "Both <del> and <strike> can be used to show deleted text visually."
+  },
+  {
+    "id": 35,
+    "question": "Which is the correct HTML statement to display Hello IncludeHelp in a paragraph?",
+    "options": {
+      "A": "<p>Hello <mark>IncludeHelp</mark></p>",
+      "B": "<p>Hello<mark>IncludeHelp</mark></p>",
+      "C": "<p>Hello <span>IncludeHelp</span></p>",
+      "D": "<p>Hello<span>IncludeHelp</span></p>"
+    },
+    "answer": "B",
+    "explanation": "The correct HTML statement to display Hello IncludeHelp in a paragraph is: <p>Hello<mark>IncludeHelp</mark></p>"
+  },
+  {
+    "id": 36,
+    "question": "Which HTML tag is used to define a short quotation?",
+    "options": {
+      "A": "<quotation>",
+      "B": "<quote>",
+      "C": "<qut>",
+      "D": "<q>"
+    },
+    "answer": "D",
+    "explanation": "The HTML tag <q> is used to define a short quotation."
+  },
+  {
+    "id": 37,
+    "question": "Which HTML tag is used to define an abbreviation or an acronym?",
+    "options": {
+      "A": "<abbreviation>",
+      "B": "<abbr>",
+      "C": "<acronym>",
+      "D": "<acr>"
+    },
+    "answer": "B",
+    "explanation": "The HTML tag <abbr> is used to define an abbreviation or an acronym."
+  },
+  {
+    "id": 38,
+    "question": "What is the correct HTML syntax of <abbr> tag?",
+    "options": {
+      "A": "<abbr title=\"abbreviation or acronym\">Text</abbr>",
+      "B": "<abbr description=\"abbreviation or acronym\">Text</abbr>",
+      "C": "<abbr abbreviation=\"abbreviation or acronym\">Text</abbr>",
+      "D": "<abbr acronym=\"abbreviation or acronym\">Text</abbr>"
+    },
+    "answer": "A",
+    "explanation": "The title attribute is used with the <abbr> tag to show the full version on hover."
+  },
+  {
+    "id": 39,
+    "question": "What HTML tag is used to define the contact information for the author/owner of a document or an article?",
+    "options": {
+      "A": "<contact>",
+      "B": "<authorinfo>",
+      "C": "<address>",
+      "D": "<addr>"
+    },
+    "answer": "C",
+    "explanation": "The HTML tag <address> is used to define the contact information for the author/owner."
+  },
+  {
+    "id": 40,
+    "question": "Which tag is used to override the current text direction?",
+    "options": {
+      "A": "<bdi>",
+      "B": "<bdo>",
+      "C": "<bdr>",
+      "D": "None of the above"
+    },
+    "answer": "B",
+    "explanation": "The HTML tag <bdo> (Bi-Directional Override) is used to override the current text direction."
+  },
+  {
+    "id": 41,
+    "question": "Which HTML tag is used to define a hyperlink?",
+    "options": {
+      "A": "<a>",
+      "B": "<h>",
+      "C": "<hyperlink>",
+      "D": "Both A and B"
+    },
+    "answer": "A",
+    "explanation": "The HTML <a> tag defines a hyperlink."
+  },
+  {
+    "id": 42,
+    "question": "Which is the correct syntax of <a> tag?",
+    "options": {
+      "A": "<a src=\"url\">link text</a>",
+      "B": "<a link=\"url\">link text</a>",
+      "C": "<a href=\"url\">link text</a>",
+      "D": "<a srclink=\"url\">link text</a>"
+    },
+    "answer": "C",
+    "explanation": "The correct syntax to create a hyperlink uses the href attribute."
+  },
+  {
+    "id": 43,
+    "question": "Why 'href' attribute is used with <a> tag?",
+    "options": {
+      "A": "To define title text",
+      "B": "To define reference of a document",
+      "C": "To define destination URL",
+      "D": "All of the above"
+    },
+    "answer": "C",
+    "explanation": "The href attribute of the <a> tag indicates the link's destination."
+  },
+  {
+    "id": 44,
+    "question": "Which attribute specifies where to open the linked document?",
+    "options": {
+      "A": "href",
+      "B": "link",
+      "C": "src",
+      "D": "target"
+    },
+    "answer": "D",
+    "explanation": "The 'target' attribute specifies where to open the linked document."
+  },
+  {
+    "id": 45,
+    "question": "Which tag is used to embed an image in an HTML document?",
+    "options": {
+      "A": "<img>",
+      "B": "<pic>",
+      "C": "<img>",
+      "D": "<picture>"
+    },
+    "answer": "A",
+    "explanation": "The HTML tag <img> is used to embed an image in an HTML document."
+  },
+  {
+    "id": 46,
+    "question": "What is the correct syntax of <img> tag?",
+    "options": {
+      "A": "<img src=\"url\">",
+      "B": "<img src=\"url\" alt=\"alternate text\">",
+      "C": "<img src=\"url\" alt=\"alternate text\" />",
+      "D": "All of the above"
+    },
+    "answer": "D",
+    "explanation": "All these variations are valid syntaxes for the <img> tag."
+  },
+  {
+    "id": 47,
+    "question": "Which attribute specifies the path to the image?",
+    "options": {
+      "A": "href",
+      "B": "link",
+      "C": "src",
+      "D": "All of the above"
+    },
+    "answer": "C",
+    "explanation": "The src attribute specifies the path to the image."
+  },
+  {
+    "id": 48,
+    "question": "Which attribute specifies an alternate text for the image?",
+    "options": {
+      "A": "alt",
+      "B": "alternate",
+      "C": "alttext",
+      "D": "All of the above"
+    },
+    "answer": "A",
+    "explanation": "The alt attribute specifies an alternate text for the image."
+  },
+  {
+    "id": 49,
+    "question": "Which HTML tag is used to define a table?",
+    "options": {
+      "A": "<table>",
+      "B": "<tables>",
+      "C": "<tr>",
+      "D": "<th>"
+    },
+    "answer": "A",
+    "explanation": "The HTML tag <table> is used to define a table."
+  },
+  {
+    "id": 50,
+    "question": "Each table cell is defined by a _______ tag.",
+    "options": {
+      "A": "<cell> ... </cell>",
+      "B": "<tr> ... </tr>",
+      "C": "<th> ... </th>",
+      "D": "<td> ... </td>"
+    },
+    "answer": "D",
+    "explanation": "Each table cell is defined by a <td> and a </td> tag."
+  },
+  {
+    "id": 51,
+    "question": "Each table row is defined by a _______ tag.",
+    "options": {
+      "A": "<cell> ... </cell>",
+      "B": "<tr> ... </tr>",
+      "C": "<th> ... </th>",
+      "D": "<td> ... </td>"
+    },
+    "answer": "B",
+    "explanation": "Each table row is defined by a <tr> and a </tr> tag."
+  },
+  {
+    "id": 52,
+    "question": "Each table header is defined by a _______ tag.",
+    "options": {
+      "A": "<cell> ... </cell>",
+      "B": "<tr> ... </tr>",
+      "C": "<th> ... </th>",
+      "D": "<td> ... </td>"
+    },
+    "answer": "C",
+    "explanation": "Each table header is defined by a <th> and a </th> tag."
+  },
+  {
+    "id": 53,
+    "question": "Which tag is used to define ordered listing?",
+    "options": {
+      "A": "<ol> ... </ol>",
+      "B": "<ul> ... </ul>",
+      "C": "<list> ... </list>",
+      "D": "<li> ... </li>"
+    },
+    "answer": "A",
+    "explanation": "The HTML tag <ol> ... </ol> is used to define ordered listing."
+  },
+  {
+    "id": 54,
+    "question": "Which tag is used to define unordered listing?",
+    "options": {
+      "A": "<ol> ... </ol>",
+      "B": "<ul> ... </ul>",
+      "C": "<list> ... </list>",
+      "D": "<li> ... </li>"
+    },
+    "answer": "B",
+    "explanation": "The HTML tag <ul> ... </ul> is used to define unordered listing."
+  },
+  {
+    "id": 55,
+    "question": "Which tag is used to define list items?",
+    "options": {
+      "A": "<ol> ... </ol>",
+      "B": "<ul> ... </ul>",
+      "C": "<list> ... </list>",
+      "D": "<li> ... </li>"
+    },
+    "answer": "D",
+    "explanation": "The HTML tag <li> ... </li> is used to define list items."
+  },
+  {
+    "id": 56,
+    "question": "Which tag is used to define description lists?",
+    "options": {
+      "A": "<dl> ... </dl>",
+      "B": "<dd> ... </dd>",
+      "C": "<dlist> ... </dlist>",
+      "D": "<check> ... </check>"
+    },
+    "answer": "A",
+    "explanation": "The HTML tag <dl> ... </dl> is used to define description lists."
+  },
+  {
+    "id": 57,
+    "question": "Which tag is a block-level element?",
+    "options": {
+      "A": "<block> ... </block>",
+      "B": "<b> ... </b>",
+      "C": "<div> ... </div>",
+      "D": "<divx> ... </divx>"
+    },
+    "answer": "C",
+    "explanation": "The HTML tag <div> ... </div> is a block-level element."
+  },
+  {
+    "id": 58,
+    "question": "Which attribute is often used to point to a class name in a style sheet?",
+    "options": {
+      "A": "style",
+      "B": "css",
+      "C": "src",
+      "D": "class"
+    },
+    "answer": "D",
+    "explanation": "The class attribute is often used to point to a class name in a style sheet."
+  },
+  {
+    "id": 59,
+    "question": "Which attribute is used to specify a unique id for an HTML element?",
+    "options": {
+      "A": "style",
+      "B": "css",
+      "C": "id",
+      "D": "class"
+    },
+    "answer": "C",
+    "explanation": "The HTML id attribute is used to specify a unique id for an HTML element."
+  },
+  {
+    "id": 60,
+    "question": "Can we use class name with multiple HTML elements?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "A",
+    "explanation": "Yes, we can use class name with multiple HTML elements."
+  },
+  {
+    "id": 61,
+    "question": "Can we use id attribute with multiple HTML elements?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "B",
+    "explanation": "No, we cannot use id attribute with multiple HTML elements; it must be unique."
+  },
+  {
+    "id": 62,
+    "question": "Which tag specifies an inline frame?",
+    "options": {
+      "A": "<frame>",
+      "B": "<iframe>",
+      "C": "<inlineframe>",
+      "D": "<frames>"
+    },
+    "answer": "B",
+    "explanation": "The HTML tag <iframe> specifies an inline frame."
+  },
+  {
+    "id": 63,
+    "question": "What is the correct syntax for <iframe> tag?",
+    "options": {
+      "A": "<iframe href=\"url\" title=\"description\"></iframe>",
+      "B": "<iframe link=\"url\" title=\"description\"></iframe>",
+      "C": "<iframe src=\"url\" title=\"description\"></iframe>",
+      "D": "All of the above"
+    },
+    "answer": "C",
+    "explanation": "The correct syntax for <iframe> tag uses the src attribute."
+  },
+  {
+    "id": 64,
+    "question": "Which tag is used to create an HTML form for user input?",
+    "options": {
+      "A": "<form>",
+      "B": "<input>",
+      "C": "<form_put>",
+      "D": "<form_get>"
+    },
+    "answer": "A",
+    "explanation": "The HTML tag <form> is used to create an HTML form for user input."
+  },
+  {
+    "id": 65,
+    "question": "Which tag is used to display a single-line text input field?",
+    "options": {
+      "A": "<input type=\"textbox\">",
+      "B": "<input type=\"checkbox\">",
+      "C": "<input type=\"text\">",
+      "D": "<input type=\"submit\">"
+    },
+    "answer": "C",
+    "explanation": "The HTML tag <input type=\"text\"> is used to display a single-line input field."
+  },
+  {
+    "id": 66,
+    "question": "Which tag is used to display a radio button?",
+    "options": {
+      "A": "<input type=\"textbox\">",
+      "B": "<input type=\"checkbox\">",
+      "C": "<input type=\"text\">",
+      "D": "<input type=\"radio\">"
+    },
+    "answer": "D",
+    "explanation": "The HTML tag <input type=\"radio\"> is used to display a radio button."
+  },
+  {
+    "id": 67,
+    "question": "Which tag is used to display a checkbox?",
+    "options": {
+      "A": "<input type=\"textbox\">",
+      "B": "<input type=\"checkbox\">",
+      "C": "<input type=\"text\">",
+      "D": "<input type=\"radio\">"
+    },
+    "answer": "B",
+    "explanation": "The HTML tag <input type=\"checkbox\"> is used to display a checkbox."
+  },
+  {
+    "id": 68,
+    "question": "Which tag is used to display a submit button?",
+    "options": {
+      "A": "<input type=\"submit\">",
+      "B": "<input type=\"checkbox\">",
+      "C": "<input type=\"text\">",
+      "D": "<input type=\"radio\">"
+    },
+    "answer": "A",
+    "explanation": "The HTML tag <input type=\"submit\"> is used to display a submit button."
+  },
+  {
+    "id": 69,
+    "question": "Which tag is used to display a clickable button?",
+    "options": {
+      "A": "<input type=\"submit\">",
+      "B": "<input type=\"checkbox\">",
+      "C": "<input type=\"text\">",
+      "D": "<input type=\"button\">"
+    },
+    "answer": "D",
+    "explanation": "The HTML tag <input type=\"button\"> is used to display a clickable button."
+  },
+  {
+    "id": 70,
+    "question": "Which input type reset defines a reset button that will reset all form values to their default values?",
+    "options": {
+      "A": "clear",
+      "B": "clear:both",
+      "C": "reset",
+      "D": "refresh"
+    },
+    "answer": "C",
+    "explanation": "The reset input type defines a reset button that will reset all form values."
+  }
+],
+            "css": [
+  {
+    "id": 1,
+    "question": "What is CSS stands for?",
+    "options": {
+      "A": "Cascading Style Sheets",
+      "B": "Cascade Style Sheet",
+      "C": "Color Style Sheets",
+      "D": "Color Style Sheet"
+    },
+    "answer": "A",
+    "explanation": "The full form of CSS is Cascading Style Sheets. It is a style sheet language used for describing the presentation of a document written in markup languages like HTML."
+  },
+  {
+    "id": 2,
+    "question": "What CSS describes?",
+    "options": {
+      "A": "CSS describes how calculation perform on button click.",
+      "B": "CSS describes how HTML elements are to be displayed on screen, paper, or in other media",
+      "C": "Both A. and B.",
+      "D": "None of the above"
+    },
+    "answer": "B",
+    "explanation": "CSS describes how HTML elements are to be displayed on screen, paper, or in other media."
+  },
+  {
+    "id": 3,
+    "question": "What is the correct syntax for referring an external CSS?",
+    "options": {
+      "A": "<link rel=\"stylesheet\" type=\"text/css\" href=\"mystyle.css\">",
+      "B": "<stylesheet rel=\"stylesheet\" type=\"text/css\" href=\"mystyle.css\">",
+      "C": "<style rel=\"stylesheet\" type=\"text/css\" href=\"mystyle.css\">",
+      "D": "All of the above"
+    },
+    "answer": "A",
+    "explanation": "The <link> tag is used to refer to an external style sheet. 'rel' defines the relationship, 'href' is the file path, and 'type' defines the content type."
+  },
+  {
+    "id": 4,
+    "question": "What is a CSS selector?",
+    "options": {
+      "A": "A CSS selector is the CSS class name",
+      "B": "A CSS selector is the set of properties that are going to be applied on HTML elements",
+      "C": "A CSS selector is name of CSS file.",
+      "D": "A CSS selector is the first part of a CSS Rule. It may an HTML element or pattern of elements"
+    },
+    "answer": "D",
+    "explanation": "A CSS selector is the first part of a CSS Rule. It tells the browser which HTML elements should be selected to have the CSS property values applied to them."
+  },
+  {
+    "id": 5,
+    "question": "In a CSS file, there is a CSS rule for paragraphs tags – what does p can be called?",
+    "options": {
+      "A": "Selector",
+      "B": "Attribute",
+      "C": "Property",
+      "D": "Tag"
+    },
+    "answer": "A",
+    "explanation": "In a CSS rule, the HTML element(s) we are targeting are known as the 'CSS Selector'."
+  },
+  {
+    "id": 6,
+    "question": "Internal styles are written within the ________ element.",
+    "options": {
+      "A": "<style>…</style>",
+      "B": "<css>…</css>",
+      "C": "<stylesheet>…</stylesheet>",
+      "D": "Both A. and B."
+    },
+    "answer": "A",
+    "explanation": "Internal styles are defined within the <style> element, usually inside the <head> section of an HTML page."
+  },
+  {
+    "id": 7,
+    "question": "Inline styles are written within the ________ attribute.",
+    "options": {
+      "A": "style",
+      "B": "css",
+      "C": "stylesheet",
+      "D": "Both A. and B."
+    },
+    "answer": "A",
+    "explanation": "Inline styles are defined within the style attribute of the relevant HTML element."
+  },
+  {
+    "id": 8,
+    "question": "CSS comments are placed within the ________.",
+    "options": {
+      "A": "//",
+      "B": "/* and */",
+      "C": "<* and *>",
+      "D": "<! And !>"
+    },
+    "answer": "B",
+    "explanation": "A CSS comment starts with /* and ends with */."
+  },
+  {
+    "id": 9,
+    "question": "Can comments also span multiple lines?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "A",
+    "explanation": "Yes, CSS comments can span multiple lines using the same /* comment */ syntax."
+  },
+  {
+    "id": 10,
+    "question": "Which property is used to define the text color?",
+    "options": {
+      "A": "text-color",
+      "B": "color",
+      "C": "font-color",
+      "D": "Both A. and B."
+    },
+    "answer": "B",
+    "explanation": "The color property is used to define the text color in CSS."
+  },
+  {
+    "id": 11,
+    "question": "Which property is used to define the background color?",
+    "options": {
+      "A": "bgcolor",
+      "B": "bg-color",
+      "C": "background",
+      "D": "background-color"
+    },
+    "answer": "D",
+    "explanation": "The background-color property is used to define the background color of an element."
+  },
+  {
+    "id": 12,
+    "question": "From the given options which is/are the valid way to represent a color?",
+    "options": {
+      "A": "A valid color name like \"blue\"",
+      "B": "HEX code like \"#0000ff\"",
+      "C": "RGB Value like \"rgb(0,0,255)\"",
+      "D": "All of the above"
+    },
+    "answer": "D",
+    "explanation": "Colors in CSS can be represented by names, HEX codes, RGB, and HSL values."
+  },
+  {
+    "id": 13,
+    "question": "Which property is used to define the font of the element's text?",
+    "options": {
+      "A": "font",
+      "B": "font-family",
+      "C": "font-style",
+      "D": "All of the above"
+    },
+    "answer": "B",
+    "explanation": "The font-family property is used to define the font/typeface of the element's text."
+  },
+  {
+    "id": 14,
+    "question": "To make a text italic, which CSS property is used?",
+    "options": {
+      "A": "font",
+      "B": "font-family",
+      "C": "font-style",
+      "D": "All of the above"
+    },
+    "answer": "C",
+    "explanation": "The font-style property is used to make text italic."
+  },
+  {
+    "id": 15,
+    "question": "What are the valid values of font-style property?",
+    "options": {
+      "A": "italic, bold, bolder",
+      "B": "normal, bold, italic",
+      "C": "underline, bold, italic",
+      "D": "inherit, italic, normal, oblique"
+    },
+    "answer": "D",
+    "explanation": "Valid values for font-style include normal, italic, oblique, and inherit."
+  },
+  {
+    "id": 16,
+    "question": "Why font-weight property is used?",
+    "options": {
+      "A": "Sets how thick or thin characters in text should be displayed.",
+      "B": "Sets the size of the font",
+      "C": "Both A. and B.",
+      "D": "None of the above"
+    },
+    "answer": "A",
+    "explanation": "The font-weight property sets the weight (thickness) of the font characters."
+  },
+  {
+    "id": 17,
+    "question": "What is/are the correct value(s) of font-weight property?",
+    "options": {
+      "A": "bold, italic, underline",
+      "B": "normal, bold, italic",
+      "C": "normal, bold, bolder, lighter, initial, and inherit",
+      "D": "None of the above"
+    },
+    "answer": "C",
+    "explanation": "Valid values for font-weight include normal, bold, bolder, lighter, and numeric values."
+  },
+  {
+    "id": 18,
+    "question": "Which is the correct inline CSS for p tag to define paragraph's text and background colors?",
+    "options": {
+      "A": "<p css=\"color: red; background-color: yellow;\">",
+      "B": "<p cssstyle=\"color: red; background-color: yellow;\">",
+      "C": "<p inline=\"color: red; background-color: yellow;\">",
+      "D": "<p style=\"color: red; background-color: yellow;\">"
+    },
+    "answer": "D",
+    "explanation": "Inline styles must use the 'style' attribute."
+  },
+  {
+    "id": 19,
+    "question": "What is the correct syntax of border property in CSS?",
+    "options": {
+      "A": "border: border-width border-style border-color",
+      "B": "border: border-color border-width border-style",
+      "C": "border: border-style border-width border-color",
+      "D": "All of the above"
+    },
+    "answer": "A",
+    "explanation": "The shorthand border property is usually defined as width, then style, then color."
+  },
+  {
+    "id": 20,
+    "question": "Which of the following is the correct syntax to display the hyperlinks without any underline?",
+    "options": {
+      "A": "a {text-decoration : underline;}",
+      "B": "a {text-decoration : none;}",
+      "C": "a {text-decoration : block;}",
+      "D": "None of the above"
+    },
+    "answer": "B",
+    "explanation": "Setting text-decoration to none removes the default underline from links."
+  },
+  {
+    "id": 21,
+    "question": "Which of the following is the correct syntax to remove the underline on hyperlinks and visited hyperlinks?",
+    "options": {
+      "A": "a {text-decoration : underline;}, a:visited {text-decoration : underline;}",
+      "B": "a {text-decoration : block;}, a:visited {text-decoration : block;}",
+      "C": "a {text-decoration : none;}, a:visited {text-decoration : none;}",
+      "D": "None of the above"
+    },
+    "answer": "C",
+    "explanation": "You apply text-decoration: none to both the base anchor tag and the :visited pseudo-class."
+  },
+  {
+    "id": 22,
+    "question": "Which CSS property is used to style the hyperlinks on hover (Mouse over)?",
+    "options": {
+      "A": "a:mouseover",
+      "B": "a:move",
+      "C": "a:mover",
+      "D": "a:hover"
+    },
+    "answer": "D",
+    "explanation": "The :hover pseudo-class is used to apply styles when the mouse is over an element."
+  },
+  {
+    "id": 23,
+    "question": "If you want to use a green dotted border around an image, which CSS property is used for that?",
+    "options": {
+      "A": "border-style",
+      "B": "border-color",
+      "C": "border-decoration",
+      "D": "Both A. and B."
+    },
+    "answer": "D",
+    "explanation": "You need border-style to set it to 'dotted' and border-color to set it to 'green'."
+  },
+  {
+    "id": 24,
+    "question": "Which CSS property and value is used to center an element?",
+    "options": {
+      "A": "text-align:center",
+      "B": "align:center",
+      "C": "text-align:middle",
+      "D": "align:middle"
+    },
+    "answer": "A",
+    "explanation": "text-align: center is used to center-align the inline or inline-block content within a block element."
+  },
+  {
+    "id": 25,
+    "question": "What are the valid values of text-align property?",
+    "options": {
+      "A": "left, middle, right",
+      "B": "left, center, right",
+      "C": "left, center, right, justify",
+      "D": "left, middle, right, justify"
+    },
+    "answer": "C",
+    "explanation": "The valid values for text-align are left, right, center, and justify."
+  },
+  {
+    "id": 26,
+    "question": "What is the use of \"text-align:justify\" in CSS?",
+    "options": {
+      "A": "Stretches the lines so that each line has equal width",
+      "B": "Stretches the lines so that each line can be arranged in left alignment",
+      "C": "Stretches the lines so that each line can be arranged in right alignment",
+      "D": "None of the above"
+    },
+    "answer": "A",
+    "explanation": "Justify alignment stretches the lines so every line (except the last) has equal width."
+  },
+  {
+    "id": 27,
+    "question": "Which CSS property is used to specify the indentation of the first line of a text?",
+    "options": {
+      "A": "text-align",
+      "B": "padding-left",
+      "C": "margin-left",
+      "D": "text-indent"
+    },
+    "answer": "D",
+    "explanation": "The text-indent property specifies the indentation of the first line of text."
+  },
+  {
+    "id": 28,
+    "question": "Which CSS property is used to specify the space between the characters in a text?",
+    "options": {
+      "A": "text-space",
+      "B": "letter-space",
+      "C": "letter-spacing",
+      "D": "letter-distance"
+    },
+    "answer": "C",
+    "explanation": "The letter-spacing property is used to increase or decrease the space between characters."
+  },
+  {
+    "id": 29,
+    "question": "Which CSS property is used to specify the space between lines?",
+    "options": {
+      "A": "line-space",
+      "B": "line-spacing",
+      "C": "line-padding",
+      "D": "line-height"
+    },
+    "answer": "D",
+    "explanation": "The line-height property specifies the height of a line, effectively controlling the space between lines."
+  },
+  {
+    "id": 30,
+    "question": "Which CSS property is used to specify the space between the words in a text?",
+    "options": {
+      "A": "word-spacing",
+      "B": "word-padding",
+      "C": "word-height",
+      "D": "characters-spacing"
+    },
+    "answer": "A",
+    "explanation": "The word-spacing property specifies the space between words."
+  },
+  {
+    "id": 31,
+    "question": "Which CSS property adds shadow to text?",
+    "options": {
+      "A": "content-shadow",
+      "B": "text-shadow",
+      "C": "word-shadow",
+      "D": "text-outline"
+    },
+    "answer": "B",
+    "explanation": "The text-shadow property adds one or more shadows to text."
+  },
+  {
+    "id": 32,
+    "question": "Which CSS property is used to specify uppercase and lowercase letters in a text?",
+    "options": {
+      "A": "text-transform",
+      "B": "text-case",
+      "C": "case",
+      "D": "text-casing"
+    },
+    "answer": "A",
+    "explanation": "The text-transform property controls the capitalization of text."
+  },
+  {
+    "id": 33,
+    "question": "Which is the correct CSS statement to capitalize the first letter of each word?",
+    "options": {
+      "A": "text-transform: uppercase",
+      "B": "text-transform: capitalize",
+      "C": "text-transform: sentence",
+      "D": "Both A. and B."
+    },
+    "answer": "B",
+    "explanation": "The capitalize value transforms the first character of each word to uppercase."
+  },
+  {
+    "id": 34,
+    "question": "What are the valid values of text-transform property?",
+    "options": {
+      "A": "uppercase, lowercase, and capitalize",
+      "B": "uppercase, lowercase, capitalize, and sentence",
+      "C": "upper, lower, and capital",
+      "D": "upper, lower, capital, and sentence"
+    },
+    "answer": "A",
+    "explanation": "Valid values are uppercase, lowercase, and capitalize."
+  },
+  {
+    "id": 35,
+    "question": "What are the valid values of \"text-decoration\" property?",
+    "options": {
+      "A": "overline, line-through, underline, and none",
+      "B": "overline, strike, line-through, underline, and none",
+      "C": "double-line, overline, line-through, underline, and none",
+      "D": "None of these"
+    },
+    "answer": "A",
+    "explanation": "Common values for text-decoration are none, underline, overline, and line-through."
+  },
+  {
+    "id": 36,
+    "question": "Which CSS property specifies how to align the last line of a text?",
+    "options": {
+      "A": "text-align",
+      "B": "last-text-align",
+      "C": "text-align-last-line",
+      "D": "text-align-last"
+    },
+    "answer": "D",
+    "explanation": "The text-align-last property specifies how to align the last line of a text block."
+  },
+  {
+    "id": 37,
+    "question": "Which CSS property sets the vertical alignment of an element?",
+    "options": {
+      "A": "vertical-align",
+      "B": "vertical-text-align",
+      "C": "text-valign",
+      "D": "vertical-align-text"
+    },
+    "answer": "A",
+    "explanation": "The vertical-align property sets vertical alignment of inline or table-cell boxes."
+  },
+  {
+    "id": 38,
+    "question": "What are the valid values of vertical-align property?",
+    "options": {
+      "A": "baseline, text-top, text-bottom, subscript, and superscript",
+      "B": "baseline, top, bottom, sub, and super",
+      "C": "baseline, text-top, text-bottom, sub, and super",
+      "D": "base, text-top, text-bottom, sub, and super"
+    },
+    "answer": "C",
+    "explanation": "Valid values include baseline, sub, super, top, text-top, middle, bottom, and text-bottom."
+  },
+  {
+    "id": 39,
+    "question": "Which is the correct CSS statement to define multiple font families?",
+    "options": {
+      "A": "font: \"Times New Roman\", Times, serif;",
+      "B": "font-name: \"Times New Roman\", Times, serif;",
+      "C": "font-family: \"Times New Roman, Times, serif\";",
+      "D": "font-family: \"Times New Roman\", Times, serif;"
+    },
+    "answer": "D",
+    "explanation": "The font-family property should list fonts separated by commas. Multi-word font names must be in quotes."
+  },
+  {
+    "id": 40,
+    "question": "Which CSS property specifies the type of list item marker?",
+    "options": {
+      "A": "list-style",
+      "B": "list-style-type",
+      "C": "list-style-circle",
+      "D": "list-style-square"
+    },
+    "answer": "B",
+    "explanation": "The list-style-type property specifies the marker (such as a disc, circle, or square) for list items."
+  },
+  {
+    "id": 41,
+    "question": "Which is the correct CSS statement is used to remove the markers/bullets?",
+    "options": {
+      "A": "list-style: none;",
+      "B": "list-style-type: 0;",
+      "C": "list-style-type: blank;",
+      "D": "list-style-type: none;"
+    },
+    "answer": "D",
+    "explanation": "Setting list-style-type to 'none' removes bullets or numbers."
+  },
+  {
+    "id": 42,
+    "question": "Which CSS property specifies an image as the list item marker?",
+    "options": {
+      "A": "list-style-image",
+      "B": "list-style-picture",
+      "C": "list-style-background",
+      "D": "list-style-bgimage"
+    },
+    "answer": "A",
+    "explanation": "The list-style-image property replaces the list item marker with an image."
+  },
+  {
+    "id": 43,
+    "question": "Which CSS property specifies if/how an element is displayed?",
+    "options": {
+      "A": "block",
+      "B": "display",
+      "C": "element-display",
+      "D": "element-block"
+    },
+    "answer": "B",
+    "explanation": "The display property specifies the display behavior of an element."
+  },
+  {
+    "id": 44,
+    "question": "Which CSS property specifies the type of positioning method used for an element?",
+    "options": {
+      "A": "positions",
+      "B": "text-position",
+      "C": "positioning",
+      "D": "position"
+    },
+    "answer": "D",
+    "explanation": "The position property specifies the type of positioning used (static, relative, fixed, absolute, or sticky)."
+  },
+  {
+    "id": 45,
+    "question": "HTML elements are positioned ________ by default.",
+    "options": {
+      "A": "static",
+      "B": "fixed",
+      "C": "relative",
+      "D": "none"
+    },
+    "answer": "A",
+    "explanation": "By default, HTML elements are positioned static; they follow the normal flow of the page."
+  },
+  {
+    "id": 46,
+    "question": "What are the valid values for \"position\" property?",
+    "options": {
+      "A": "block, none, fixed, absolute, and static",
+      "B": "block, static, fixed, absolute, and sticky",
+      "C": "static, relative, fixed, absolute, and none",
+      "D": "static, relative, fixed, absolute, and sticky"
+    },
+    "answer": "D",
+    "explanation": "Valid position values are static, relative, fixed, absolute, and sticky."
+  },
+  {
+    "id": 47,
+    "question": "Which CSS property specifies the opacity/transparency of an element?",
+    "options": {
+      "A": "transparency",
+      "B": "opacity",
+      "C": "transform-opacity",
+      "D": "opacity-all"
+    },
+    "answer": "B",
+    "explanation": "The opacity property sets the transparency level of an element (0.0 to 1.0)."
+  },
+  {
+    "id": 48,
+    "question": "Which CSS function performs a calculation to be used as the property value?",
+    "options": {
+      "A": "sum()",
+      "B": "add()",
+      "C": "calc()",
+      "D": "addition()"
+    },
+    "answer": "C",
+    "explanation": "The calc() function allows you to perform calculations (e.g., calc(100% - 20px)) to determine CSS property values."
+  },
+  {
+    "id": 49,
+    "question": "Which CSS function uses the largest value?",
+    "options": {
+      "A": "large()",
+      "B": "maximum()",
+      "C": "max_value()",
+      "D": "max()"
+    },
+    "answer": "D",
+    "explanation": "The max() function uses the largest value from a comma-separated list of values."
+  },
+  {
+    "id": 50,
+    "question": "Which CSS function uses the smallest value?",
+    "options": {
+      "A": "small()",
+      "B": "minimum()",
+      "C": "min_value()",
+      "D": "min()"
+    },
+    "answer": "D",
+    "explanation": "The min() function uses the smallest value from a list of values."
+  },
+  {
+    "id": 51,
+    "question": "In how many ways can CSS be added to HTML?",
+    "options": {
+      "A": "One",
+      "B": "Two",
+      "C": "Three",
+      "D": "Infinite"
+    },
+    "answer": "C",
+    "explanation": "CSS can be added as Inline, Internal (using <style> tags), or External (linked .css file)."
+  },
+  {
+    "id": 52,
+    "question": "The <style> in Internal CSS refers to ________.",
+    "options": {
+      "A": "Attributes",
+      "B": "HTML tags",
+      "C": "Selector",
+      "D": "All of the above"
+    },
+    "answer": "B",
+    "explanation": "The <style> tag itself is an HTML element used to contain CSS rules."
+  },
+  {
+    "id": 53,
+    "question": "Can we link multiple stylesheets to a single page?",
+    "options": {
+      "A": "Yes",
+      "B": "No",
+      "C": "Can't say, it depends on CSS properties",
+      "D": "None of the above"
+    },
+    "answer": "A",
+    "explanation": "Yes, you can link as many external stylesheets as needed using multiple <link> tags."
+  },
+  {
+    "id": 54,
+    "question": "The CSS property used to change text sizes?",
+    "options": {
+      "A": "font-family",
+      "B": "font-size",
+      "C": "font",
+      "D": "Both A and C"
+    },
+    "answer": "B",
+    "explanation": "The font-size property is used to set the size of the text. (Note: 'font' is a shorthand that includes size, but font-size is the specific property)."
+  },
+  {
+    "id": 55,
+    "question": "In this line of code [p {border: 2px solid blue;}], identify the selector.",
+    "options": {
+      "A": "p",
+      "B": "border",
+      "C": "2px",
+      "D": "None of these"
+    },
+    "answer": "A",
+    "explanation": "The selector 'p' targets all paragraph elements to apply the border style."
+  },
+  {
+    "id": 56,
+    "question": "How many color names does CSS supports?",
+    "options": {
+      "A": "140",
+      "B": "100",
+      "C": "75",
+      "D": "90"
+    },
+    "answer": "A",
+    "explanation": "Standard CSS supports 140 named colors."
+  },
+  {
+    "id": 57,
+    "question": "The ________ property is used in the positioning of the background image.",
+    "options": {
+      "A": "background-image",
+      "B": "background-position",
+      "C": "padding",
+      "D": "All of the above"
+    },
+    "answer": "B",
+    "explanation": "background-position sets the starting position of a background image."
+  },
+  {
+    "id": 58,
+    "question": "________ means 4 times the size of the current font.",
+    "options": {
+      "A": "4px",
+      "B": "4 pt.",
+      "C": "4em",
+      "D": "4vw"
+    },
+    "answer": "C",
+    "explanation": "The 'em' unit is relative to the font-size of the element (1em = current font size)."
+  },
+  {
+    "id": 59,
+    "question": "Amongst the following browsers, which browser supports almost all the CSS properties?",
+    "options": {
+      "A": "Firefox",
+      "B": "Safari",
+      "C": "Google Chrome",
+      "D": "Opera"
+    },
+    "answer": "C",
+    "explanation": "Google Chrome and other Chromium-based browsers generally have the widest support for CSS properties."
+  },
+  {
+    "id": 60,
+    "question": "What is the CSS Entity for the character '# '?",
+    "options": {
+      "A": "0023",
+      "B": "0026",
+      "C": "0027",
+      "D": "None of the these"
+    },
+    "answer": "A",
+    "explanation": "The CSS entity/Unicode hex code for '#' is 0023."
+  },
+  {
+    "id": 61,
+    "question": "This selector [h > p] selects all the <p> elements where the parent is a <div> element (corrected from h).",
+    "options": {
+      "A": "h + p",
+      "B": "h > p",
+      "C": "p.h",
+      "D": "p > h"
+    },
+    "answer": "B",
+    "explanation": "The child combinator (>) selects elements that are direct children of the specified parent."
+  },
+  {
+    "id": 62,
+    "question": "Which selector selects the markers of list items?",
+    "options": {
+      "A": "::marker",
+      "B": ".marker",
+      "C": "::selector",
+      "D": "None of these"
+    },
+    "answer": "A",
+    "explanation": "The ::marker pseudo-element selects the marker box of a list item (the bullet or number)."
+  },
+  {
+    "id": 63,
+    "question": "Which is the most widely used font in customizing web pages?",
+    "options": {
+      "A": "Times New Roman",
+      "B": "Georgia",
+      "C": "Arial",
+      "D": "Garamond"
+    },
+    "answer": "C",
+    "explanation": "Arial is one of the most widely used sans-serif fonts on the web."
+  },
+  {
+    "id": 64,
+    "question": "Which of the following CSS properties are animatable?",
+    "options": {
+      "A": "color",
+      "B": "border-left",
+      "C": "flex",
+      "D": "All of the above"
+    },
+    "answer": "D",
+    "explanation": "Many CSS properties like color, border, and flex properties can be used with CSS animations."
+  },
+  {
+    "id": 65,
+    "question": "We can give space between unit and value when assigning length values to CSS properties.",
+    "options": {
+      "A": "True",
+      "B": "False"
+    },
+    "answer": "B",
+    "explanation": "False. In CSS, there must be no space between the number and the unit (e.g., '20px' is correct, '20 px' is not)."
+  },
+  {
+    "id": 66,
+    "question": "Which of these units of length is supported by Chrome Version 1.0?",
+    "options": {
+      "A": "rem",
+      "B": "px",
+      "C": "vw",
+      "D": "vh"
+    },
+    "answer": "B",
+    "explanation": "Pixels (px) have been supported since the earliest browser versions, while units like rem, vw, and vh are newer."
+  },
+  {
+    "id": 67,
+    "question": "Which line of code is a must to write to apply CSS Flexbox properties?",
+    "options": {
+      "A": "display: flex;",
+      "B": "display: flexbox;",
+      "C": "display: block;",
+      "D": "flex-direction: row;"
+    },
+    "answer": "A",
+    "explanation": "An element must have display: flex or display: inline-flex to become a flex container."
+  },
+  {
+    "id": 68,
+    "question": "The default value of justify-content property is ________.",
+    "options": {
+      "A": "flex-start",
+      "B": "flex-end",
+      "C": "space-between",
+      "D": "None"
+    },
+    "answer": "A",
+    "explanation": "By default, flex items are packed toward the start of the flex-direction (flex-start)."
+  },
+  {
+    "id": 69,
+    "question": "Which is the correct syntax for adding animation?",
+    "options": {
+      "A": "animation: name timing-function duration",
+      "B": "animation: name duration timing-function",
+      "C": "animation: name delay duration",
+      "D": "None of these"
+    },
+    "answer": "B",
+    "explanation": "The standard shorthand order is animation-name, then animation-duration, then timing-function."
+  },
+  {
+    "id": 70,
+    "question": "Which line of code specifies playing an animation with the same speed from beginning to the end?",
+    "options": {
+      "A": "div {animation-timing-function: linear;}",
+      "B": "div {animation-timing-function: ease-in;}",
+      "C": "div {animation-play-state: paused;}",
+      "D": "div {animation-fill-mode: both;}"
+    },
+    "answer": "A",
+    "explanation": "The linear timing function ensures the animation moves at a constant speed."
+  },
+  {
+    "id": 71,
+    "question": "Which line of code represents a universal selector?",
+    "options": {
+      "A": "*{border: 2px solid red;}",
+      "B": "body {border: 2px solid red;}",
+      "C": "both A&B",
+      "D": "None of these"
+    },
+    "answer": "A",
+    "explanation": "The asterisk (*) is the universal selector in CSS, targeting all elements."
+  },
+  {
+    "id": 72,
+    "question": "Which of the following properties specify the width of the borders?",
+    "options": {
+      "A": "border-width",
+      "B": "border-style",
+      "C": "border",
+      "D": "Both A and C"
+    },
+    "answer": "D",
+    "explanation": "Both border-width (specific) and border (shorthand) can specify the border thickness."
+  },
+  {
+    "id": 73,
+    "question": "Is border-image property animatable?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "B",
+    "explanation": "The border-image property is generally not animatable in CSS."
+  },
+  {
+    "id": 74,
+    "question": "What value is set to border-collapse property to define borders around each cell?",
+    "options": {
+      "A": "collapse",
+      "B": "separate",
+      "C": "initial",
+      "D": "inherit"
+    },
+    "answer": "B",
+    "explanation": "Setting border-collapse to 'separate' ensures each table cell has its own distinct borders."
+  },
+  {
+    "id": 75,
+    "question": "Which cursor property value indicates that the program is busy?",
+    "options": {
+      "A": "help",
+      "B": "default",
+      "C": "auto",
+      "D": "wait"
+    },
+    "answer": "D",
+    "explanation": "The 'wait' cursor value displays the busy/loading icon."
+  },
+  {
+    "id": 76,
+    "question": "What does this line of code [p {display: flex;}] explain?",
+    "options": {
+      "A": "All the <p> elements are displayed as a block-level flex container",
+      "B": "All the <p> elements are not displayed by the browser",
+      "C": "All the <p> elements are displayed as a grid container",
+      "D": "All the <p> elements are displayed as an inline flex container"
+    },
+    "answer": "A",
+    "explanation": "display: flex makes the paragraph a block-level flex container."
+  },
+  {
+    "id": 77,
+    "question": "The text-align property defines the ________ alignment of text in an element.",
+    "options": {
+      "A": "horizontal",
+      "B": "vertical",
+      "C": "both horizontal & vertical",
+      "D": "None of these"
+    },
+    "answer": "A",
+    "explanation": "text-align specifically handles horizontal alignment."
+  },
+  {
+    "id": 78,
+    "question": "Does the z-index property accept negative values?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "A",
+    "explanation": "Yes, z-index can be negative to place an element behind others."
+  },
+  {
+    "id": 79,
+    "question": "Which CSS property is not supported by the Firefox browser? (Context: specific legacy @viewport rule)",
+    "options": {
+      "A": "text-indent",
+      "B": "scroll-behavior",
+      "C": "overflow",
+      "D": "viewport"
+    },
+    "answer": "D",
+    "explanation": "The @viewport rule had varying levels of support and was not supported by Firefox as a standard property."
+  },
+  {
+    "id": 80,
+    "question": "Which one is a fallback font?",
+    "options": {
+      "A": "Times New Roman",
+      "B": "Georgia",
+      "C": "Serif",
+      "D": "None of these"
+    },
+    "answer": "C",
+    "explanation": "Generic font families like 'serif' or 'sans-serif' are used as fallbacks."
+  },
+  {
+    "id": 81,
+    "question": "Where do we store external stylesheets?",
+    "options": {
+      "A": "HTML files",
+      "B": "CSS files",
+      "C": "Folder",
+      "D": "None of these"
+    },
+    "answer": "B",
+    "explanation": "External styles are stored in files with the .css extension."
+  },
+  {
+    "id": 82,
+    "question": "In the given line of code [#para1 {color: red;}], identify the type of selector used.",
+    "options": {
+      "A": "CSS element selector",
+      "B": "CSS id selector",
+      "C": "Combinator selector",
+      "D": "All of the above"
+    },
+    "answer": "B",
+    "explanation": "The '#' symbol is used to target an element by its unique ID."
+  },
+  {
+    "id": 83,
+    "question": "The Hex Code for the red color is ________.",
+    "options": {
+      "A": "#FF0000",
+      "B": "#F0F000",
+      "C": "#F0000F",
+      "D": "None of these"
+    },
+    "answer": "A",
+    "explanation": "#FF0000 is the hex code for pure red."
+  },
+  {
+    "id": 84,
+    "question": "In CSS, what does HSL stands for?",
+    "options": {
+      "A": "hue, standard, light",
+      "B": "height, standard, line-width",
+      "C": "hue, saturation, lightness",
+      "D": "hue, standard, line-width"
+    },
+    "answer": "C",
+    "explanation": "HSL stands for Hue, Saturation, and Lightness."
+  },
+  {
+    "id": 85,
+    "question": "Among the following CSS properties, which property is not a shorthand property?",
+    "options": {
+      "A": "background",
+      "B": "padding",
+      "C": "display",
+      "D": "border"
+    },
+    "answer": "C",
+    "explanation": "Display is a single property, whereas background, padding, and border combine multiple properties."
+  },
+  {
+    "id": 86,
+    "question": "In this line of code [<img src=\"...\" alt=\"...\">], what is the use of the alt attribute?",
+    "options": {
+      "A": "Adds a text description to an image",
+      "B": "Provides alternative information for an image",
+      "C": "To hide an image",
+      "D": "Both A & B"
+    },
+    "answer": "D",
+    "explanation": "The alt attribute provides a textual description for accessibility and as a backup if the image fails to load."
+  },
+  {
+    "id": 87,
+    "question": "The CSS border property specifies the style, color, and ________ of an element's border.",
+    "options": {
+      "A": "length",
+      "B": "size",
+      "C": "width",
+      "D": "area"
+    },
+    "answer": "C",
+    "explanation": "The three components of the border shorthand are width, style, and color."
+  },
+  {
+    "id": 88,
+    "question": "To get a centered flexbox output, the CSS properties put to use are ________.",
+    "options": {
+      "A": "display, border, align-items, justify-content",
+      "B": "display, border-width, justify-content, border-color",
+      "C": "margin, display, padding-left, justify-content",
+      "D": "None of these"
+    },
+    "answer": "A",
+    "explanation": "To fully center items in a flex container, you use display: flex along with align-items and justify-content."
+  },
+  {
+    "id": 89,
+    "question": "What does 'padding: 50px 20px;' specifies?",
+    "options": {
+      "A": "top padding is 50px",
+      "B": "bottom padding is 20px",
+      "C": "right padding is 20px",
+      "D": "Both A & C"
+    },
+    "answer": "D",
+    "explanation": "When two values are provided, the first (50px) applies to top and bottom, and the second (20px) applies to left and right."
+  },
+  {
+    "id": 90,
+    "question": "What is the default size for normal text, like paragraphs?",
+    "options": {
+      "A": "11px",
+      "B": "12px",
+      "C": "16px",
+      "D": "18px"
+    },
+    "answer": "C",
+    "explanation": "The default font size in most modern browsers is 16px."
+  }
+],
+            "js": [
+                {
+    "id": 1,
+    "question": "JavaScript is the programming language of the _______.",
+    "options": {
+      "A": "Desktop",
+      "B": "Mobile",
+      "C": "Web",
+      "D": "Server"
+    },
+    "answer": "C",
+    "explanation": "JavaScript is the standard programming language used to create interactive effects within web browsers."
+  },
+  {
+    "id": 2,
+    "question": "Which type of JavaScript language is _______?",
+    "options": {
+      "A": "Object-oriented",
+      "B": "Object-based",
+      "C": "Functional programming",
+      "D": "All of the above"
+    },
+    "answer": "B",
+    "explanation": "JavaScript is an object-based programming language, though it also supports object-oriented and functional paradigms."
+  },
+  {
+    "id": 3,
+    "question": "Which of the following statement(s) is true about the JavaScript?",
+    "options": {
+      "A": "It is a scripting language used to make the website interactive",
+      "B": "It is an advanced version of Java for Desktop and Mobile application development",
+      "C": "It is a markup language of Java to develop the webpages",
+      "D": "All of the above"
+    },
+    "answer": "A",
+    "explanation": "JavaScript is a scripting language designed to add interactivity to websites."
+  },
+  {
+    "id": 4,
+    "question": "In which HTML element, we put the JavaScript code?",
+    "options": {
+      "A": "<javascript>...</javascript>",
+      "B": "<js>...</js>",
+      "C": "<script>.../script>",
+      "D": "<css>...</css>"
+    },
+    "answer": "C",
+    "explanation": "The script tag is the standard HTML element used to embed or reference executable JavaScript code."
+  },
+  {
+    "id": 5,
+    "question": "JavaScript code can be written in _______.",
+    "options": {
+      "A": "JavaScript file (.js file)",
+      "B": "HTML document directly",
+      "C": "JavaScript file and in HTML document directly",
+      "D": "In style sheets (.css file)"
+    },
+    "answer": "C",
+    "explanation": "JavaScript can be included internally within <script tags or externally via .js files."
+  },
+  {
+    "id": 6,
+    "question": "Which symbol is used to separate JavaScript statements?",
+    "options": {
+      "A": "Comma (,)",
+      "B": "Colon (:)",
+      "C": "Hyphen (_)",
+      "D": "Semicolon (;)"
+    },
+    "answer": "D",
+    "explanation": "Semicolons are used to separate executable statements in JavaScript."
+  },
+  {
+    "id": 7,
+    "question": "JavaScript ignores?",
+    "options": {
+      "A": "newlines",
+      "B": "tabs",
+      "C": "spaces",
+      "D": "All of the above"
+    },
+    "answer": "D",
+    "explanation": "JavaScript ignores multiple spaces, tabs, and newlines, allowing developers to format code for readability."
+  },
+  {
+    "id": 8,
+    "question": "Which is the correct syntax to call an external JavaScript file in the current HTML document?",
+    "options": {
+      "A": "<script src=\"jsfile.js\"script>",
+      "B": "<script href=\"jsfile.js\">/script>",
+      "C": "<import src=\"jsfile.js\"></import>",
+      "D": "<script link=\"jsfile.js\">/script>"
+    },
+    "answer": "A",
+    "explanation": "The 'src' attribute is used within the <script tag to link an external JS file."
+  },
+  {
+    "id": 9,
+    "question": "Which JavaScript method is used to access an HTML element by id?",
+    "options": {
+      "A": "getElementById()",
+      "B": "getElement(id)",
+      "C": "getElementById(id)",
+      "D": "elementById(id)"
+    },
+    "answer": "C",
+    "explanation": "document.getElementById(id) is the standard method to select a specific HTML element by its ID attribute."
+  },
+  {
+    "id": 10,
+    "question": "Which property is used to define the HTML content to an HTML element with a specific id?",
+    "options": {
+      "A": "innerText",
+      "B": "innerContent",
+      "C": "elementText",
+      "D": "innerHTML"
+    },
+    "answer": "D",
+    "explanation": "The innerHTML property is used to get or set the HTML markup contained within an element."
+  },
+  {
+    "id": 11,
+    "question": "Which JavaScript method is used to write HTML output?",
+    "options": {
+      "A": "document.write()",
+      "B": "document.output()",
+      "C": "console.log()",
+      "D": "document.writeHTML()"
+    },
+    "answer": "A",
+    "explanation": "document.write() writes a string of text to a document stream opened by document.open()."
+  },
+  {
+    "id": 12,
+    "question": "Which JavaScript method is used to write on browser's console?",
+    "options": {
+      "A": "console.write()",
+      "B": "console.output()",
+      "C": "console.log()",
+      "D": "console.writeHTML()"
+    },
+    "answer": "C",
+    "explanation": "console.log() outputs a message to the web console for debugging purposes."
+  },
+  {
+    "id": 13,
+    "question": "Which JavaScript method is used to write into an alert box?",
+    "options": {
+      "A": "window.alertHTML()",
+      "B": "window.alert()",
+      "C": "window.alertBox()",
+      "D": "window.alertContent()"
+    },
+    "answer": "B",
+    "explanation": "window.alert() displays an alert box with a specified message and an OK button."
+  },
+  {
+    "id": 14,
+    "question": "Which is the correct JavaScript statement to display \"Hello Boss!\" into an alert box?",
+    "options": {
+      "A": "alert(\"Hello Boss!\");",
+      "B": "alert('Hello Boss!');",
+      "C": "alert(Text:'Hello Boss!');",
+      "D": "Both A. and B."
+    },
+    "answer": "D",
+    "explanation": "JavaScript strings can be enclosed in either single or double quotes."
+  },
+  {
+    "id": 15,
+    "question": "Which is the correct JavaScript statement to print the addition of two numbers 10 and 20 in a paragraph whose id is 'result'?",
+    "options": {
+      "A": "getElementById(\"result\").innerHTML = 10+20;",
+      "B": "getElementById(\"result\").innerHTML = \"10+20\";",
+      "C": "getElementById(\"#result\").innerHTML = 10+20;",
+      "D": "All of the above"
+    },
+    "answer": "A",
+    "explanation": "Adding 10+20 results in 30, which is then assigned to the innerHTML of the selected element."
+  },
+  {
+    "id": 16,
+    "question": "What is the use of the window.print() statement?",
+    "options": {
+      "A": "It will write \"Submit\" on the current Window",
+      "B": "It will print the content of the current page",
+      "C": "It will write the content of the current page in the browser’s console",
+      "D": "None of the above"
+    },
+    "answer": "B",
+    "explanation": "window.print() opens the Print dialog to let the user print the current document."
+  },
+  {
+    "id": 17,
+    "question": "In JavaScript, single line comment begins with _______.",
+    "options": {
+      "A": "#",
+      "B": "/*",
+      "C": "$",
+      "D": "//"
+    },
+    "answer": "D",
+    "explanation": "Double forward slashes (//) are used for single-line comments."
+  },
+  {
+    "id": 18,
+    "question": "In JavaScript, multi-line comments start with _______ and end with _______.",
+    "options": {
+      "A": "/* and */",
+      "B": "<!—and -->",
+      "C": "## and ##",
+      "D": "// and //"
+    },
+    "answer": "A",
+    "explanation": "Block comments start with /* and end with */."
+  },
+  {
+    "id": 19,
+    "question": "Which JavaScript keyword is used to declare a variable?",
+    "options": {
+      "A": "Var",
+      "B": "var",
+      "C": "Let",
+      "D": "All of the above"
+    },
+    "answer": "B",
+    "explanation": "The 'var' keyword (lowercase) is used to declare variables. (Note: let and const are also used)."
+  },
+  {
+    "id": 20,
+    "question": "How many keywords are there in JavaScript to declare variables or constants?",
+    "options": {
+      "A": "1",
+      "B": "2",
+      "C": "3",
+      "D": "4"
+    },
+    "answer": "C",
+    "explanation": "The three keywords are var, let, and const."
+  },
+  {
+    "id": 21,
+    "question": "What is the main difference between var and let keywords in JavaScript?",
+    "options": {
+      "A": "var defines a variable while let defines a constant",
+      "B": "var defined function scoped variable while let define block scoped variable",
+      "C": "The value of a variable declared with var can be changed while the value of a variable declared with let cannot be changed",
+      "D": "All of the above"
+    },
+    "answer": "B",
+    "explanation": "var has function scope, while let (and const) have block scope (delimited by {})."
+  },
+  {
+    "id": 22,
+    "question": "The const keyword is used to define a _______.",
+    "options": {
+      "A": "Function scopes variable",
+      "B": "Block scoped variable",
+      "C": "Constant",
+      "D": "Constant with no initial value"
+    },
+    "answer": "C",
+    "explanation": "The 'const' keyword defines a block-scoped constant whose value cannot be reassigned."
+  },
+  {
+    "id": 23,
+    "question": "Which is the correct syntax to declare a constant in JavaScript?",
+    "options": {
+      "A": "const constant_name;",
+      "B": "constant_name const;",
+      "C": "constant_name const = value;",
+      "D": "const constant_name = value;"
+    },
+    "answer": "D",
+    "explanation": "Constants must be initialized with a value at the time of declaration."
+  },
+  {
+    "id": 24,
+    "question": "What happens if you try to reassign a value to a variable declared with const?",
+    "options": {
+      "A": "Value changes to 10",
+      "B": "Value changes to 20",
+      "C": "ValueError",
+      "D": "TypeError"
+    },
+    "answer": "D",
+    "explanation": "Reassigning a constant variable throws a 'TypeError: Assignment to constant variable'."
+  },
+  {
+    "id": 25,
+    "question": "What is the default value of an uninitialized variable?",
+    "options": {
+      "A": "0",
+      "B": "undefined",
+      "C": "null",
+      "D": "NaN"
+    },
+    "answer": "B",
+    "explanation": "Variables declared without an initial value are assigned the value 'undefined'."
+  },
+  {
+    "id": 26,
+    "question": "What is the result of an arithmetic operation involving an undefined variable (e.g., let x; let y = x + 1;)?",
+    "options": {
+      "A": "0",
+      "B": "undefined",
+      "C": "1",
+      "D": "NaN"
+    },
+    "answer": "D",
+    "explanation": "Arithmetic with 'undefined' results in NaN (Not-a-Number)."
+  },
+  {
+    "id": 27,
+    "question": "Can we redeclare a variable that is declared with var keyword?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "A",
+    "explanation": "Variables declared with 'var' can be redeclared within the same scope without error."
+  },
+  {
+    "id": 28,
+    "question": "What is the output of 'Alex' + ' ' + 'Alvin'?",
+    "options": {
+      "A": "Alex Alvin",
+      "B": "AlexAlvin",
+      "C": "TypeError",
+      "D": "ValueError"
+    },
+    "answer": "A",
+    "explanation": "The + operator concatenates strings."
+  },
+  {
+    "id": 29,
+    "question": "What is the output of 30 + \"5\"?",
+    "options": {
+      "A": "35",
+      "B": "305",
+      "C": "TypeError",
+      "D": "ValueError"
+    },
+    "answer": "B",
+    "explanation": "When adding a number to a string, JavaScript converts the number to a string and concatenates them."
+  },
+  {
+    "id": 30,
+    "question": "Can we redeclare a variable that is declared with let keyword?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "B",
+    "explanation": "Redeclaring a variable with 'let' in the same scope throws a SyntaxError."
+  },
+  {
+    "id": 31,
+    "question": "What error is thrown when redeclaring a 'let' variable?",
+    "options": {
+      "A": "10",
+      "B": "0",
+      "C": "SyntaxError",
+      "D": "TypeError"
+    },
+    "answer": "C",
+    "explanation": "Redeclaring 'let a' in the same scope results in 'SyntaxError: Identifier 'a' has already been declared'."
+  },
+  {
+    "id": 32,
+    "question": "Which is the exponentiation operator in JavaScript?",
+    "options": {
+      "A": "exp()",
+      "B": "^",
+      "C": "**",
+      "D": "pow"
+    },
+    "answer": "C",
+    "explanation": "The ** operator raises the first operand to the power of the second."
+  },
+  {
+    "id": 33,
+    "question": "Does JavaScript support increment (++) and decrements (--) Operators?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "A",
+    "explanation": "Yes, JavaScript uses these for shorthand addition/subtraction of 1."
+  },
+  {
+    "id": 34,
+    "question": "If x = 5, what is the output of x--?",
+    "options": {
+      "A": "5",
+      "B": "4",
+      "C": "TypeError",
+      "D": "ValueError"
+    },
+    "answer": "B",
+    "explanation": "The post-decrement operator decreases the value by 1 (though the expression itself returns the original value before decrementing, the final value of x becomes 4)."
+  },
+  {
+    "id": 35,
+    "question": "What is the result of 10 + 20 * 5?",
+    "options": {
+      "A": "110",
+      "B": "150",
+      "C": "TypeError",
+      "D": "ValueError"
+    },
+    "answer": "A",
+    "explanation": "Multiplication has higher precedence than addition (20 * 5 = 100; 100 + 10 = 110)."
+  },
+  {
+    "id": 36,
+    "question": "What is the result of (10 + 20) * 5?",
+    "options": {
+      "A": "110",
+      "B": "150",
+      "C": "TypeError",
+      "D": "ValueError"
+    },
+    "answer": "B",
+    "explanation": "Parentheses have the highest precedence (10 + 20 = 30; 30 * 5 = 150)."
+  },
+  {
+    "id": 37,
+    "question": "JavaScript types are _______.",
+    "options": {
+      "A": "Static",
+      "B": "Dynamic"
+    },
+    "answer": "B",
+    "explanation": "Variables in JavaScript are not bound to a specific data type; they can hold different types over time."
+  },
+  {
+    "id": 38,
+    "question": "JavaScript arrays are written with _______.",
+    "options": {
+      "A": "round brackets ()",
+      "B": "curly brackets {}",
+      "C": "double quotes\"\"",
+      "D": "square brackets []"
+    },
+    "answer": "D",
+    "explanation": "Square brackets are used to define array literals."
+  },
+  {
+    "id": 39,
+    "question": "JavaScript objects are written with _______.",
+    "options": {
+      "A": "round brackets ()",
+      "B": "curly brackets {}",
+      "C": "double quotes\"\"",
+      "D": "square brackets []"
+    },
+    "answer": "B",
+    "explanation": "Curly brackets are used for object literals, containing key-value pairs."
+  },
+  {
+    "id": 40,
+    "question": "Which JavaScript operator is used to determine the type of a variable?",
+    "options": {
+      "A": "typeof",
+      "B": "TypeOf",
+      "C": "typeOf",
+      "D": "sizeof"
+    },
+    "answer": "A",
+    "explanation": "The 'typeof' operator returns a string indicating the type of the unevaluated operand."
+  },
+  {
+    "id": 41,
+    "question": "Which is the correct syntax of JavaScript typeof operator?",
+    "options": {
+      "A": "typeof variable/value",
+      "B": "typeof(variable/value)",
+      "C": "Both A. and B.",
+      "D": "None of the above"
+    },
+    "answer": "C",
+    "explanation": "typeof can be used as an operator or like a function call."
+  },
+  {
+    "id": 42,
+    "question": "What is the output of typeof 10?",
+    "options": {
+      "A": "int",
+      "B": "float",
+      "C": "long",
+      "D": "number"
+    },
+    "answer": "D",
+    "explanation": "All numbers (integers and floats) are of type 'number' in JavaScript."
+  },
+  {
+    "id": 43,
+    "question": "Which keyword is used to define a JavaScript function?",
+    "options": {
+      "A": "module",
+      "B": "fun",
+      "C": "func",
+      "D": "function"
+    },
+    "answer": "D",
+    "explanation": "The 'function' keyword starts a function declaration."
+  },
+  {
+    "id": 44,
+    "question": "Which is the correct syntax for a function definition?",
+    "options": {
+      "A": "return_type function function_name() {}",
+      "B": "function function_name(p1, p2) {}",
+      "C": "return_type function_name() {}",
+      "D": "function function_name() as return_type {}"
+    },
+    "answer": "B",
+    "explanation": "JavaScript functions do not explicitly declare a return type in the definition."
+  },
+  {
+    "id": 45,
+    "question": "What happens if you reference a function name without parentheses?",
+    "options": {
+      "A": "SyntaxError",
+      "B": "ValueError",
+      "C": "0",
+      "D": "Returns the function definition"
+    },
+    "answer": "D",
+    "explanation": "Referencing the name without () returns the function object itself rather than executing it."
+  },
+  {
+    "id": 46,
+    "question": "Can we use a function as a variable value?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "A",
+    "explanation": "Yes, functions are 'first-class citizens' and can be assigned to variables."
+  },
+  {
+    "id": 47,
+    "question": "In JavaScript a variable contains one value while an object may contain _______.",
+    "options": {
+      "A": "One value",
+      "B": "Two values",
+      "C": "Three values",
+      "D": "Many values"
+    },
+    "answer": "D",
+    "explanation": "Objects can store multiple named values (properties)."
+  },
+  {
+    "id": 48,
+    "question": "Which is the correct syntax to access an object property in JavaScript?",
+    "options": {
+      "A": "objectName:propertyName",
+      "B": "objectName.propertyName",
+      "C": "objectName[\"propertyName\"]",
+      "D": "Both B. and C."
+    },
+    "answer": "D",
+    "explanation": "Properties can be accessed using dot notation or bracket notation."
+  },
+  {
+    "id": 49,
+    "question": "Which property is used to get the length of a string in JavaScript?",
+    "options": {
+      "A": "strlen",
+      "B": "len",
+      "C": "length",
+      "D": "Length"
+    },
+    "answer": "C",
+    "explanation": "The .length property returns the number of characters in a string."
+  },
+  {
+    "id": 50,
+    "question": "What is the output of \"Hello Boss!\".length?",
+    "options": {
+      "A": "11",
+      "B": "12",
+      "C": "ValueError",
+      "D": "SyntaxError"
+    },
+    "answer": "A",
+    "explanation": "The string \"Hello Boss!\" has 11 characters, including the space and exclamation mark."
+  },
+  {
+    "id": 51,
+    "question": "Which character is used to break up a code line within a text string in JavaScript?",
+    "options": {
+      "A": "Single quote('')",
+      "B": "Single backslash (\\)",
+      "C": "Double quote (\"\")",
+      "D": "Tipple single quote (''')"
+    },
+    "answer": "B",
+    "explanation": "A backslash at the end of a line within a string literal allows the string to continue on the next line."
+  },
+  {
+    "id": 52,
+    "question": "Can you use a backslash to break a line of code that is NOT inside a string?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "B",
+    "explanation": "Using a backslash to break generic code lines (outside of strings) is not supported and will fail."
+  },
+  {
+    "id": 53,
+    "question": "Which is the correct statement to define a string as an object?",
+    "options": {
+      "A": "var s = new String(\"IncludeHelp!\");",
+      "B": "var s = String(\"IncludeHelp!\");",
+      "C": "var s = \"IncludeHelp!\"",
+      "D": "All of the above"
+    },
+    "answer": "A",
+    "explanation": "The 'new' keyword combined with 'String' constructor creates a string object."
+  },
+  {
+    "id": 54,
+    "question": "What is the result of comparing two identical string objects (e.g., new String(\"x\") == new String(\"x\"))?",
+    "options": {
+      "A": "true",
+      "B": "false",
+      "C": "True",
+      "D": "False"
+    },
+    "answer": "B",
+    "explanation": "In JavaScript, comparing two different objects always returns false, even if they contain the same value."
+  },
+  {
+    "id": 55,
+    "question": "Which methods can be used to extract string parts?",
+    "options": {
+      "A": "slice()",
+      "B": "substring()",
+      "C": "substr()",
+      "D": "All of the above"
+    },
+    "answer": "D",
+    "explanation": "All three methods are valid for extracting portions of a string."
+  },
+  {
+    "id": 56,
+    "question": "What happens if a negative value is passed to slice()?",
+    "options": {
+      "A": "IncludeHelp!",
+      "B": "Extracts from the end",
+      "C": "ValueError",
+      "D": "Hello,"
+    },
+    "answer": "B",
+    "explanation": "Negative indexes in slice() count backwards from the end of the string."
+  },
+  {
+    "id": 57,
+    "question": "In JavaScript, the string template literals use _______ rather than quotes.",
+    "options": {
+      "A": "Single quotes",
+      "B": "Backslash with single quote",
+      "C": "Backslashes",
+      "D": "Back-ticks (``)"
+    },
+    "answer": "D",
+    "explanation": "Template literals are defined with back-ticks and allow for multiline strings and interpolation."
+  },
+  {
+    "id": 58,
+    "question": "Can you use single and double quotes inside back-tick template literals?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "A",
+    "explanation": "Template literals allow quotes without the need for escaping."
+  },
+  {
+    "id": 59,
+    "question": "Which JavaScript method is used to get a number as a string?",
+    "options": {
+      "A": "toString()",
+      "B": "intToString()",
+      "C": "parseInteger()",
+      "D": "All of the above"
+    },
+    "answer": "A",
+    "explanation": "The .toString() method converts a number to its string representation."
+  },
+  {
+    "id": 60,
+    "question": "In JavaScript, array indexing starts with _______.",
+    "options": {
+      "A": "0",
+      "B": "1",
+      "C": "ValueError",
+      "D": "TypeError"
+    },
+    "answer": "A",
+    "explanation": "Arrays are zero-indexed; the first element is at index 0."
+  },
+  {
+    "id": 61,
+    "question": "What does 'typeof' return for an array?",
+    "options": {
+      "A": "array",
+      "B": "string",
+      "C": "object",
+      "D": "number"
+    },
+    "answer": "C",
+    "explanation": "In JavaScript, arrays are technically objects."
+  },
+  {
+    "id": 62,
+    "question": "What happens when you copy an array with '=' and modify the copy?",
+    "options": {
+      "A": "Original stays the same",
+      "B": "Original changes (passed by reference)",
+      "C": "TypeError",
+      "D": "ValueError"
+    },
+    "answer": "B",
+    "explanation": "Arrays are objects and stored by reference. Assigning an array to a new variable just copies the reference."
+  },
+  {
+    "id": 63,
+    "question": "How do you loop through an array declared with 'new Array()'?",
+    "options": {
+      "A": "Standard loops work",
+      "B": "Only forEach works",
+      "C": "ValueError",
+      "D": "TypeError"
+    },
+    "answer": "A",
+    "explanation": "Arrays created via 'new Array()' behave like literal arrays and can be iterated with standard loops."
+  },
+  {
+    "id": 64,
+    "question": "What is the purpose of reduceRight()?",
+    "options": {
+      "A": "Summing left to right",
+      "B": "Filtering results",
+      "C": "Sorting",
+      "D": "Reducing elements from right to left"
+    },
+    "answer": "D",
+    "explanation": "It reduces an array to a single value, processing from right to left."
+  },
+  {
+    "id": 65,
+    "question": "What does the shift() method do?",
+    "options": {
+      "A": "Adds to start",
+      "B": "Removes from end",
+      "C": "Removes from start",
+      "D": "Adds to end"
+    },
+    "answer": "C",
+    "explanation": "shift() removes the first element of an array and shifts all other elements down."
+  },
+  {
+    "id": 66,
+    "question": "What does the unshift() method do?",
+    "options": {
+      "A": "Adds to start",
+      "B": "Adds to end",
+      "C": "Removes from start",
+      "D": "Removes from end"
+    },
+    "answer": "A",
+    "explanation": "unshift() adds new elements to the beginning of an array."
+  },
+  {
+    "id": 67,
+    "question": "Which method calls a function once for each array element?",
+    "options": {
+      "A": "for()",
+      "B": "traverse()",
+      "C": "forEach()",
+      "D": "foreach()"
+    },
+    "answer": "C",
+    "explanation": "The forEach() method executes a provided function once for each array element."
+  },
+  {
+    "id": 68,
+    "question": "Can you use forEach() to calculate the sum of an array?",
+    "options": {
+      "A": "Yes",
+      "B": "No",
+      "C": "Only for strings",
+      "D": "ValueError"
+    },
+    "answer": "A",
+    "explanation": "Yes, by adding each element to a running total variable within the callback."
+  },
+  {
+    "id": 69,
+    "question": "What does the map() method return?",
+    "options": {
+      "A": "Single value",
+      "B": "Modified original array",
+      "C": "A new array",
+      "D": "ValueError"
+    },
+    "answer": "C",
+    "explanation": "map() creates a new array with the results of calling a function for every array element."
+  },
+  {
+    "id": 70,
+    "question": "Which method is used to create a new array with elements that pass a test?",
+    "options": {
+      "A": "forEach()",
+      "B": "map()",
+      "C": "forMap()",
+      "D": "filter()"
+    },
+    "answer": "D",
+    "explanation": "filter() creates a new array with all elements that pass the test implemented by the provided function."
+  },
+  {
+    "id": 71,
+    "question": "Which JavaScript object works with dates?",
+    "options": {
+      "A": "Date",
+      "B": "DateTime",
+      "C": "date",
+      "D": "dateTime"
+    },
+    "answer": "A",
+    "explanation": "The 'Date' object handles dates and times."
+  },
+  {
+    "id": 72,
+    "question": "Which constructor can be used for Date?",
+    "options": {
+      "A": "new Date()",
+      "B": "new Date(milliseconds)",
+      "C": "new Date(date string)",
+      "D": "All of the above"
+    },
+    "answer": "D",
+    "explanation": "The Date object has several constructors for different input types."
+  },
+  {
+    "id": 73,
+    "question": "What does new Date().toString() typically look like?",
+    "options": {
+      "A": "Short date",
+      "B": "Full date and time string with timezone",
+      "C": "Numbers only",
+      "D": "UTC only"
+    },
+    "answer": "B",
+    "explanation": "It returns a full string representation like 'Tue Dec 21 2021 13:04:36 GMT+0530'."
+  },
+  {
+    "id": 74,
+    "question": "Which method converts a date to a UTC string?",
+    "options": {
+      "A": "toUTCString()",
+      "B": "toUtcString()",
+      "C": "utcString()",
+      "D": "toutcstring()"
+    },
+    "answer": "A",
+    "explanation": "toUTCString() converts a date to a string using the UTC time zone."
+  },
+  {
+    "id": 75,
+    "question": "The internal clock in JavaScript counts from midnight _______.",
+    "options": {
+      "A": "January 1, 1972",
+      "B": "January 1, 1947",
+      "C": "January 1, 1980",
+      "D": "January 1, 1970"
+    },
+    "answer": "D",
+    "explanation": "The Unix Epoch is January 1, 1970."
+  },
+  {
+    "id": 76,
+    "question": "What does getTime() return?",
+    "options": {
+      "A": "Hours",
+      "B": "Minutes",
+      "C": "Seconds",
+      "D": "Milliseconds since 1970"
+    },
+    "answer": "D",
+    "explanation": "getTime() returns the numeric value corresponding to the time for the specified date according to universal time."
+  },
+  {
+    "id": 77,
+    "question": "Which method returns the four-digit year?",
+    "options": {
+      "A": "getYear()",
+      "B": "fullYear()",
+      "C": "getFullYear()",
+      "D": "getfullyear()"
+    },
+    "answer": "C",
+    "explanation": "getFullYear() returns the year (four digits for four-digit years) of the specified date."
+  },
+  {
+    "id": 78,
+    "question": "What does Math.round(107.5) return?",
+    "options": {
+      "A": "107.5",
+      "B": "107",
+      "C": "108",
+      "D": "107.00"
+    },
+    "answer": "C",
+    "explanation": "Math.round() rounds to the nearest integer. .5 rounds up."
+  },
+  {
+    "id": 79,
+    "question": "What happens if you use the 'delete' keyword on an object property?",
+    "options": {
+      "A": "undefined",
+      "B": "Honda",
+      "C": "ValueError",
+      "D": "TypeError"
+    },
+    "answer": "A",
+    "explanation": "Deleting a property removes it from the object, so accessing it returns 'undefined'."
+  },
+  {
+    "id": 80,
+    "question": "What happens if you try to delete a property from a sealed object?",
+    "options": {
+      "A": "undefined",
+      "B": "It remains (won't delete)",
+      "C": "ValueError",
+      "D": "TypeError"
+    },
+    "answer": "B",
+    "explanation": "Object.seal() prevents new properties from being added and existing properties from being removed."
+  },
+  {
+    "id": 81,
+    "question": "What does the unary + operator do (e.g., +\"10\")?",
+    "options": {
+      "A": "string",
+      "B": "object",
+      "C": "undefined",
+      "D": "number"
+    },
+    "answer": "D",
+    "explanation": "The unary plus operator precedes its operand and evaluates to its operand but attempts to convert it into a number."
+  },
+  {
+    "id": 82,
+    "question": "What is the result of typeof String(10)?",
+    "options": {
+      "A": "number",
+      "B": "string",
+      "C": "object",
+      "D": "undefined"
+    },
+    "answer": "B",
+    "explanation": "String() as a global function converts the value to a primitive string."
+  },
+  {
+    "id": 83,
+    "question": "Is toString(10) a valid global way to convert to string?",
+    "options": {
+      "A": "10, 10",
+      "B": "10, undefined",
+      "C": "10, [object Undefined]",
+      "D": "None of the above"
+    },
+    "answer": "C",
+    "explanation": "toString() is a method on the prototype, not usually a global function you pass values into. You should use x.toString()."
+  }
+],
+            "jquery": [
+  {
+    "id": 1,
+    "question": "jQuery is a _________.",
+    "options": {
+      "A": "JavaScript Library",
+      "B": "JSON Library",
+      "C": "Java Library",
+      "D": "JSON and CSS Library"
+    },
+    "answer": "A",
+    "explanation": "jQuery is a fast, small, and feature-rich JavaScript library."
+  },
+  {
+    "id": 2,
+    "question": "To work with jQuery, you should have the basic knowledge of these topics?",
+    "options": {
+      "A": "HTML",
+      "B": "CSS",
+      "C": "JavaScript",
+      "D": "All of the above"
+    },
+    "answer": "D",
+    "explanation": "To work with jQuery, you should have basic knowledge of HTML, CSS, and JavaScript."
+  },
+  {
+    "id": 3,
+    "question": "Who developed jQuery?",
+    "options": {
+      "A": "John Richard",
+      "B": "John Resig",
+      "C": "John Carter",
+      "D": "John Alexander"
+    },
+    "answer": "B",
+    "explanation": "John Resig created jQuery in 2006."
+  },
+  {
+    "id": 4,
+    "question": "In which year was jQuery initially released?",
+    "options": {
+      "A": "2004",
+      "B": "2005",
+      "C": "2006",
+      "D": "2007"
+    },
+    "answer": "C",
+    "explanation": "jQuery was initially released on August 26, 2006."
+  },
+  {
+    "id": 5,
+    "question": "Is jQuery case-sensitive?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "A",
+    "explanation": "Yes, jQuery (like JavaScript) is case-sensitive."
+  },
+  {
+    "id": 6,
+    "question": "Which feature(s) does jQuery contain?",
+    "options": {
+      "A": "HTML/DOM manipulation",
+      "B": "CSS manipulation",
+      "C": "HTML event methods",
+      "D": "Effects and animations",
+      "E": "AJAX",
+      "F": "Utilities",
+      "G": "All of the above"
+    },
+    "answer": "G",
+    "explanation": "jQuery includes features for DOM manipulation, CSS, events, effects, AJAX, and more."
+  },
+  {
+    "id": 7,
+    "question": "Which sign is used to define/access jQuery?",
+    "options": {
+      "A": "$",
+      "B": ".",
+      "C": "&",
+      "D": "#"
+    },
+    "answer": "A",
+    "explanation": "The dollar sign ($) is used as a shorthand to access jQuery functions."
+  },
+  {
+    "id": 8,
+    "question": "Which jQuery method is used to hide the current element?",
+    "options": {
+      "A": "$(this).hideelement()",
+      "B": "$(this).hide('true')",
+      "C": "$(this).hide(0)",
+      "D": "$(this).hide()"
+    },
+    "answer": "D",
+    "explanation": "The .hide() method is the standard way to hide selected elements."
+  },
+  {
+    "id": 9,
+    "question": "Which is the correct jQuery statement to hide all <div> elements?",
+    "options": {
+      "A": "$(\"div\").hide()",
+      "B": "$(div).hide()",
+      "C": "$(\".div\").hide()",
+      "D": "$(\"#div\").hide()"
+    },
+    "answer": "A",
+    "explanation": "$(\"div\") selects all div elements using the tag name selector."
+  },
+  {
+    "id": 10,
+    "question": "Which is the correct jQuery statement to hide all elements having class name \"new\"?",
+    "options": {
+      "A": "$(\"new\").hide()",
+      "B": "$(new).hide()",
+      "C": "$(\".new\").hide()",
+      "D": "$(\"#new\").hide()"
+    },
+    "answer": "C",
+    "explanation": "The dot (.) prefix is used to select elements by class."
+  },
+  {
+    "id": 11,
+    "question": "Which is the correct jQuery statement to hide all elements having id name \"new\"?",
+    "options": {
+      "A": "$(\"new\").hide()",
+      "B": "$(new).hide()",
+      "C": "$(\".new\").hide()",
+      "D": "$(\"#new\").hide()"
+    },
+    "answer": "D",
+    "explanation": "The hash (#) prefix is used to select an element by its unique ID."
+  },
+  {
+    "id": 12,
+    "question": "What is the use of jQuery Selectors?",
+    "options": {
+      "A": "jQuery selectors are used to select and manipulate HTML element(s).",
+      "B": "jQuery selectors are used to import HTML elements from other files.",
+      "C": "jQuery selectors are used to select and manipulate JSON elements.",
+      "D": "jQuery selectors are used to select and manipulate ReactJS classes."
+    },
+    "answer": "A",
+    "explanation": "jQuery selectors allow you to find and operate on HTML elements."
+  },
+  {
+    "id": 13,
+    "question": "Which is the correct jQuery selector statement to select all <div> elements?",
+    "options": {
+      "A": "$(\".div\")",
+      "B": "$(\"#div\")",
+      "C": "$(\"div\")",
+      "D": "$(\"<div>\")"
+    },
+    "answer": "C",
+    "explanation": "$(\"div\") is the tag-name selector syntax."
+  },
+  {
+    "id": 14,
+    "question": "Which sign is used for class selector?",
+    "options": {
+      "A": "$class",
+      "B": ".class",
+      "C": "#class",
+      "D": "None"
+    },
+    "answer": "B",
+    "explanation": "A period (.) represents a class selector in jQuery and CSS."
+  },
+  {
+    "id": 15,
+    "question": "Which sign is used for id selector?",
+    "options": {
+      "A": "$id",
+      "B": ".id",
+      "C": "#id",
+      "D": "None"
+    },
+    "answer": "C",
+    "explanation": "A hash (#) represents an ID selector in jQuery and CSS."
+  },
+  {
+    "id": 16,
+    "question": "What are #id selectors used for?",
+    "options": {
+      "A": "To select all elements having the id",
+      "B": "To select all elements without having the id",
+      "C": "To select a specific element having that unique id",
+      "D": "To select elements within a specified section"
+    },
+    "answer": "C",
+    "explanation": "The #id selector is used to select a single unique element with a matching ID."
+  },
+  {
+    "id": 17,
+    "question": "Which is the correct jQuery selector to select all elements?",
+    "options": {
+      "A": "$(\"all\")",
+      "B": "$(\"*.*\")",
+      "C": "$(\"*\")",
+      "D": "$(\"***\")"
+    },
+    "answer": "C",
+    "explanation": "The asterisk (*) is the universal selector for all elements in the document."
+  },
+  {
+    "id": 18,
+    "question": "Which is the correct jQuery selector to select the current HTML element?",
+    "options": {
+      "A": "$(this)",
+      "B": "$(cur)",
+      "C": "$(.this)",
+      "D": "$(#this)"
+    },
+    "answer": "A",
+    "explanation": "$(this) refers to the element currently being processed (e.g., inside an event handler)."
+  },
+  {
+    "id": 19,
+    "question": "Which is the correct jQuery selector to select all <div> elements with class name \"new\"?",
+    "options": {
+      "A": "$(\".new\")",
+      "B": "$(\"div.new\")",
+      "C": "$(\".div.new\")",
+      "D": "$(\".div#new\")"
+    },
+    "answer": "B",
+    "explanation": "$(\"div.new\") selects div tags that specifically have the class 'new'."
+  },
+  {
+    "id": 20,
+    "question": "Which is the correct jQuery selector to select the first instance of an HTML element?",
+    "options": {
+      "A": "$(\"element_name.first\")",
+      "B": "$(\"element_name#first\")",
+      "C": "$(\"element_name::first\")",
+      "D": "$(\"element_name:first\")"
+    },
+    "answer": "D",
+    "explanation": "The :first pseudo-selector targets the first match of the specified element."
+  },
+  {
+    "id": 21,
+    "question": "Which is the correct jQuery selector to select the first <div> of the HTML document?",
+    "options": {
+      "A": "$(\"div.first\")",
+      "B": "$(\"div#first\")",
+      "C": "$(\"div::first\")",
+      "D": "$(\"div:first\")"
+    },
+    "answer": "D",
+    "explanation": "$(\"div:first\") selects the first div element on the page."
+  },
+  {
+    "id": 22,
+    "question": "Which is the correct jQuery selector to select the first list item of a <ul> element?",
+    "options": {
+      "A": "$(\"ul li:first\")",
+      "B": "$(\"ul:first\")",
+      "C": "$(\"li:first\")",
+      "D": "$(\"ul.li:first\")"
+    },
+    "answer": "A",
+    "explanation": "$(\"ul li:first\") selects the first li element that is a descendant of a ul."
+  },
+  {
+    "id": 23,
+    "question": "Which is the correct jQuery selector to select the first list item of every <ul> element?",
+    "options": {
+      "A": "$(\"ul li:first-child\")",
+      "B": "$(\"ul li:first.*\")",
+      "C": "$(\"li:first-child\")",
+      "D": "$(\"ul:first-child\")"
+    },
+    "answer": "A",
+    "explanation": "The :first-child pseudo-selector selects elements that are the first child of their parent."
+  },
+  {
+    "id": 24,
+    "question": "Which is the correct jQuery selector to select all elements having an \"href\" attribute?",
+    "options": {
+      "A": "$(\"a.[href]\")",
+      "B": "$(\"a:[href]\")",
+      "C": "$(\"[href].*\")",
+      "D": "$(\"[href]\")"
+    },
+    "answer": "D",
+    "explanation": "Square brackets [attribute] are used for attribute selectors."
+  },
+  {
+    "id": 25,
+    "question": "Which is the correct jQuery selector to select all <button> elements and <input> elements with type=\"button\"?",
+    "options": {
+      "A": "$(\".button\")",
+      "B": "$(\":button\")",
+      "C": "$(\"button\",\"input type=\"button\")",
+      "D": "$(\":button,:input\")"
+    },
+    "answer": "B",
+    "explanation": "The :button selector matches all button elements and input elements of type button, submit, or reset."
+  },
+  {
+    "id": 26,
+    "question": "Which is the correct jQuery selector to select all even table rows?",
+    "options": {
+      "A": "$(\"tr::even\")",
+      "B": "$(\"tr.even\")",
+      "C": "$(\"tr:even\")",
+      "D": "$(\"tr:#even\")"
+    },
+    "answer": "C",
+    "explanation": "The :even selector uses 0-based indexing to select even elements."
+  },
+  {
+    "id": 27,
+    "question": "Which is the correct jQuery selector to select all odd table rows?",
+    "options": {
+      "A": "$(\"tr::odd\")",
+      "B": "$(\"tr.odd\")",
+      "C": "$(\"tr:odd\")",
+      "D": "$(\"tr:#odd\")"
+    },
+    "answer": "C",
+    "explanation": "The :odd selector uses 0-based indexing to select odd elements."
+  },
+  {
+    "id": 28,
+    "question": "Which method is used to attach an event handler function to an HTML element on mouse click?",
+    "options": {
+      "A": "click()",
+      "B": "Click()",
+      "C": "dblclick()",
+      "D": "DblClick()"
+    },
+    "answer": "A",
+    "explanation": "The .click() method triggers or binds a function to the click event."
+  },
+  {
+    "id": 29,
+    "question": "Which method is used to attach an event handler function to an HTML element on mouse double click?",
+    "options": {
+      "A": "click()",
+      "B": "Click()",
+      "C": "dblclick()",
+      "D": "DblClick()"
+    },
+    "answer": "C",
+    "explanation": "The .dblclick() method handles double-click events."
+  },
+  {
+    "id": 30,
+    "question": "Which method is used to attach an event handler function to an HTML element when the mouse pointer enters the element?",
+    "options": {
+      "A": "mouseover()",
+      "B": "mousevisit()",
+      "C": "mouse-enter()",
+      "D": "mouseenter()"
+    },
+    "answer": "D",
+    "explanation": "The .mouseenter() method fires when the mouse enters the element's area."
+  },
+  {
+    "id": 31,
+    "question": "Which method is used to attach an event handler function to an HTML element when the mouse pointer leaves the element?",
+    "options": {
+      "A": "mouseLeave()",
+      "B": "mouseleave()",
+      "C": "mouse-leave()",
+      "D": "mouseexit()"
+    },
+    "answer": "B",
+    "explanation": "The .mouseleave() method fires when the mouse leaves the element's area."
+  },
+  {
+    "id": 32,
+    "question": "Which method is used to attach an event handler when a mouse button is pressed down?",
+    "options": {
+      "A": "mousedown()",
+      "B": "mouseover()",
+      "C": "mousepress()",
+      "D": "mousekey()"
+    },
+    "answer": "A",
+    "explanation": "The .mousedown() method handles the event when any mouse button is pressed."
+  },
+  {
+    "id": 33,
+    "question": "Which method is used to attach an event handler when a mouse button is released?",
+    "options": {
+      "A": "mouseup()",
+      "B": "mouseover()",
+      "C": "mouseabove()",
+      "D": "mousekey()"
+    },
+    "answer": "A",
+    "explanation": "The .mouseup() method handles the event when a mouse button is released."
+  },
+  {
+    "id": 34,
+    "question": "Which method is used to attach an event handler for both mouseenter and mouseleave?",
+    "options": {
+      "A": "mousemove()",
+      "B": "mouseover()",
+      "C": "hover()",
+      "D": "mousehover()"
+    },
+    "answer": "C",
+    "explanation": "The .hover() method takes two functions, one for entering and one for leaving."
+  },
+  {
+    "id": 35,
+    "question": "Which method is used to attach an event handler when a form field gets focus?",
+    "options": {
+      "A": "focused()",
+      "B": "focuses()",
+      "C": "focuselement()",
+      "D": "focus()"
+    },
+    "answer": "D",
+    "explanation": "The .focus() method handles when an element (like an input) becomes active."
+  },
+  {
+    "id": 36,
+    "question": "Which method is used to attach an event handler when a form field loses focus?",
+    "options": {
+      "A": "blur()",
+      "B": "leave()",
+      "C": "focusleave()",
+      "D": "leavefocus()"
+    },
+    "answer": "A",
+    "explanation": "The .blur() method handles when an element loses focus."
+  },
+  {
+    "id": 37,
+    "question": "Which method is used to attach one or more event handlers for selected elements?",
+    "options": {
+      "A": "at()",
+      "B": "atelements()",
+      "C": "on()",
+      "D": "focuson()"
+    },
+    "answer": "C",
+    "explanation": "The .on() method is the modern, preferred way to attach events in jQuery."
+  },
+  {
+    "id": 38,
+    "question": "What is the use of the jQuery method toggle()?",
+    "options": {
+      "A": "To hide shown elements and to show hidden elements",
+      "B": "To remove current element",
+      "C": "To shift current element at the previous position",
+      "D": "All of the above"
+    },
+    "answer": "A",
+    "explanation": ".toggle() switches between hide() and show() for the selected elements."
+  },
+  {
+    "id": 39,
+    "question": "Which jQuery method is used to fade in a hidden element?",
+    "options": {
+      "A": "fade()",
+      "B": "fadeIn()",
+      "C": "fadeOut()",
+      "D": "fadeToggle()"
+    },
+    "answer": "B",
+    "explanation": ".fadeIn() changes the opacity of a hidden element to make it visible."
+  },
+  {
+    "id": 40,
+    "question": "What is the correct syntax of jQuery fadeIn() method?",
+    "options": {
+      "A": "$(selector).fadeIn();",
+      "B": "$(selector).fadeIn(callback, speed);",
+      "C": "$(selector).fadeIn(callback);",
+      "D": "$(selector).fadeIn(speed,callback);"
+    },
+    "answer": "D",
+    "explanation": "The standard parameter order is speed followed by an optional callback function."
+  },
+  {
+    "id": 41,
+    "question": "Which jQuery method is used to fade out a visible element?",
+    "options": {
+      "A": "fadeout()",
+      "B": "fadeIn()",
+      "C": "fadeOut()",
+      "D": "fadeToggle()"
+    },
+    "answer": "C",
+    "explanation": ".fadeOut() animates the opacity of a visible element until it is hidden."
+  },
+  {
+    "id": 42,
+    "question": "What is the syntax of jQuery fadeOut() method?",
+    "options": {
+      "A": "$(selector).fadeOut();",
+      "B": "$(selector).fadeOut(callback, speed);",
+      "C": "$(selector).fadeOut(callback);",
+      "D": "$(selector).fadeOut(speed,callback);"
+    },
+    "answer": "D",
+    "explanation": "Like fadeIn, fadeOut uses (speed, callback)."
+  },
+  {
+    "id": 43,
+    "question": "Which jQuery method toggles between fadeIn() and fadeOut()?",
+    "options": {
+      "A": "toggle()",
+      "B": "Toggle()",
+      "C": "fadeToggle()",
+      "D": "fadetoggle()"
+    },
+    "answer": "C",
+    "explanation": ".fadeToggle() switches the opacity animation based on the current state."
+  },
+  {
+    "id": 44,
+    "question": "What is the syntax of jQuery fadeToggle() method?",
+    "options": {
+      "A": "$(selector).fadeToggle();",
+      "B": "$(selector).fadeToggle(callback, speed);",
+      "C": "$(selector).fadeToggle(callback);",
+      "D": "$(selector).fadeToggle(speed,callback);"
+    },
+    "answer": "D",
+    "explanation": "Standard syntax: $(selector).fadeToggle(speed, callback)."
+  },
+  {
+    "id": 45,
+    "question": "Which jQuery method allows fading to a specific opacity (0 to 1)?",
+    "options": {
+      "A": "fade()",
+      "B": "fadeOpacity()",
+      "C": "fadeTo()",
+      "D": "fadeto()"
+    },
+    "answer": "C",
+    "explanation": ".fadeTo() requires a speed and an opacity value."
+  },
+  {
+    "id": 46,
+    "question": "Which is the correct jQuery statement to fade out a <p> element?",
+    "options": {
+      "A": "$(\"p\").fadeOut();",
+      "B": "$(\"#p\").fadeOut();",
+      "C": "$(\".p\").fadeOut();",
+      "D": "$(\"p\").fadeout();"
+    },
+    "answer": "A",
+    "explanation": "$(\"p\") is the tag selector; fadeOut is the correct method casing."
+  },
+  {
+    "id": 47,
+    "question": "Which is the correct jQuery statement to fade out a <p> element with duration \"slow\"?",
+    "options": {
+      "A": "$(\"p\").fadeOut(\"slow\");",
+      "B": "$(\"#p\").fadeOut(\"slow\");",
+      "C": "$(\".p\").fadeOut(\"slow\");",
+      "D": "$(\"p\").fadeout();"
+    },
+    "answer": "A",
+    "explanation": "Passing \"slow\" as the first parameter sets the animation duration."
+  },
+  {
+    "id": 48,
+    "question": "Which jQuery method is used to slide down an element?",
+    "options": {
+      "A": "slideBottom()",
+      "B": "slideDown()",
+      "C": "slidedown()",
+      "D": "slide()"
+    },
+    "answer": "B",
+    "explanation": ".slideDown() makes a hidden element visible with a sliding motion."
+  },
+  {
+    "id": 49,
+    "question": "Which jQuery method is used to slide up an element?",
+    "options": {
+      "A": "slideUp()",
+      "B": "slideBottom()",
+      "C": "slidebottom()",
+      "D": "slide()"
+    },
+    "answer": "A",
+    "explanation": ".slideUp() hides a visible element with a sliding motion."
+  },
+  {
+    "id": 50,
+    "question": "Which jQuery method toggles between slideDown() and slideUp()?",
+    "options": {
+      "A": "slide()",
+      "B": "slideSwitch()",
+      "C": "slidetoggle()",
+      "D": "slideToggle()"
+    },
+    "answer": "D",
+    "explanation": ".slideToggle() switches the sliding animation based on current state."
+  },
+  {
+    "id": 51,
+    "question": "Which jQuery method is used to create custom animations?",
+    "options": {
+      "A": "animation()",
+      "B": "slidAnimate()",
+      "C": "animate()",
+      "D": "SlideAnimate()"
+    },
+    "answer": "C",
+    "explanation": "The .animate() method allows you to animate custom CSS properties."
+  },
+  {
+    "id": 52,
+    "question": "What is the correct syntax of the animate() method?",
+    "options": {
+      "A": "$(selector).animate({params},speed,callback);",
+      "B": "$(#selector).animate({params},speed,callback);",
+      "C": "$(selector).animate(speed,callback);",
+      "D": "$(selector).animate({speed,callback,params});"
+    },
+    "answer": "A",
+    "explanation": "Animate requires a CSS object (params), and optional speed and callback."
+  },
+  {
+    "id": 53,
+    "question": "In the animate() method, what is the 'params' parameter used for?",
+    "options": {
+      "A": "To define the speed of the animation",
+      "B": "To define the mouse events on the HTML element",
+      "C": "To define the CSS property to be animated",
+      "D": "None of the above"
+    },
+    "answer": "C",
+    "explanation": "The params parameter is a JavaScript object defining the target CSS values."
+  },
+  {
+    "id": 54,
+    "question": "What are valid values for the speed parameter in animations?",
+    "options": {
+      "A": "slow",
+      "B": "fast",
+      "C": "milliseconds",
+      "D": "All of the above"
+    },
+    "answer": "D",
+    "explanation": "You can use strings (\"slow\", \"fast\") or numbers (milliseconds) for speed."
+  },
+  {
+    "id": 55,
+    "question": "Which jQuery method is used to stop an animation before it finishes?",
+    "options": {
+      "A": "animate(false)",
+      "B": "animate('false')",
+      "C": "animate(\"false\")",
+      "D": "stop()"
+    },
+    "answer": "D",
+    "explanation": "The .stop() method stops animations currently running on the selected elements."
+  },
+  {
+    "id": 56,
+    "question": "What is the correct syntax of the stop() method?",
+    "options": {
+      "A": "$(selector).stop(stopAll,goToEnd);",
+      "B": "$(selector).stop(speed,callback);",
+      "C": "$(selector).stop(stopAll,goToEnd,callback);",
+      "D": "$(selector).stop(stopAll,speed);"
+    },
+    "answer": "A",
+    "explanation": "Parameters stopAll and goToEnd are booleans (defaulting to false)."
+  },
+  {
+    "id": 57,
+    "question": "In jQuery DOM, what does DOM stand for?",
+    "options": {
+      "A": "Data Object Model",
+      "B": "Document Object Manipulation",
+      "C": "Document Object Model",
+      "D": "Document On Model"
+    },
+    "answer": "C",
+    "explanation": "DOM stands for Document Object Model."
+  },
+  {
+    "id": 58,
+    "question": "Which jQuery method sets or returns the text content of selected elements?",
+    "options": {
+      "A": "content()",
+      "B": "text()",
+      "C": "html()",
+      "D": "val()"
+    },
+    "answer": "B",
+    "explanation": ".text() sets/returns plain text content, stripping HTML tags."
+  },
+  {
+    "id": 59,
+    "question": "Which jQuery method sets or returns the content including HTML markup?",
+    "options": {
+      "A": "content()",
+      "B": "text()",
+      "C": "html()",
+      "D": "val()"
+    },
+    "answer": "C",
+    "explanation": ".html() includes the HTML tags inside the selected element."
+  },
+  {
+    "id": 60,
+    "question": "Which jQuery method sets or returns the value of form fields?",
+    "options": {
+      "A": "content()",
+      "B": "text()",
+      "C": "html()",
+      "D": "val()"
+    },
+    "answer": "D",
+    "explanation": ".val() is specifically used for inputs, selects, and textareas."
+  },
+  {
+    "id": 61,
+    "question": "Which is correct to get text from an element with id \"notification\"?",
+    "options": {
+      "A": "$(\"notification\").text()",
+      "B": "$(\"#notification\").text()",
+      "C": "$(\".notification\").text()",
+      "D": "$(\"#notification\").val()"
+    },
+    "answer": "B",
+    "explanation": "Use # for ID and the .text() method for content."
+  },
+  {
+    "id": 62,
+    "question": "Which jQuery DOM method is used to get an attribute value?",
+    "options": {
+      "A": "attr()",
+      "B": "attribute()",
+      "C": "attrib()",
+      "D": "val()"
+    },
+    "answer": "A",
+    "explanation": ".attr() gets or sets the value of an attribute (like 'src' or 'href')."
+  },
+  {
+    "id": 63,
+    "question": "Which is correct to get the \"href\" of an element with id \"top\"?",
+    "options": {
+      "A": "$(\"top\").attr(\"href\")",
+      "B": "$(\".top\").attr(\"href\")",
+      "C": "$(\"$top\").attr(\"href\")",
+      "D": "$(\"#top\").attr(\"href\")"
+    },
+    "answer": "D",
+    "explanation": "Target the ID with # and use attr(\"href\")."
+  },
+  {
+    "id": 64,
+    "question": "Which jQuery method inserts content at the end of the selected element?",
+    "options": {
+      "A": "insert()",
+      "B": "add()",
+      "C": "append()",
+      "D": "appendValue()"
+    },
+    "answer": "C",
+    "explanation": ".append() adds content as the last child of the selected element."
+  },
+  {
+    "id": 65,
+    "question": "Which jQuery method inserts content at the beginning of the selected element?",
+    "options": {
+      "A": "insert()",
+      "B": "before()",
+      "C": "append()",
+      "D": "prepend()"
+    },
+    "answer": "D",
+    "explanation": ".prepend() adds content as the first child of the selected element."
+  },
+  {
+    "id": 66,
+    "question": "Which jQuery method inserts content after the selected element (outside)?",
+    "options": {
+      "A": "after()",
+      "B": "postpend()",
+      "C": "addafter()",
+      "D": "prepend()"
+    },
+    "answer": "A",
+    "explanation": ".after() places content immediately following the selected element."
+  },
+  {
+    "id": 67,
+    "question": "Which jQuery method inserts content before the selected element (outside)?",
+    "options": {
+      "A": "before()",
+      "B": "addbefore()",
+      "C": "addprepend()",
+      "D": "prepend()"
+    },
+    "answer": "A",
+    "explanation": ".before() places content immediately preceding the selected element."
+  },
+  {
+    "id": 68,
+    "question": "Which is correct to insert content at the end of all <p> elements?",
+    "options": {
+      "A": "$(\"#p\").append(\"Text\");",
+      "B": "$(\"p\").before(\"Text\");",
+      "C": "$(\"p\").append(\"Text\");",
+      "D": "$(\"p\").prepend(\"Text\");"
+    },
+    "answer": "C",
+    "explanation": "$(\"p\") targets tags; .append() adds to the end inside the tag."
+  },
+  {
+    "id": 69,
+    "question": "Which is correct to insert content at the beginning of all <p> elements?",
+    "options": {
+      "A": "$(\"#p\").before(\"Text\");",
+      "B": "$(\"p\").addafter(\"Text\");",
+      "C": "$(\"p\").after(\"Text\");",
+      "D": "$(\"p\").prepend(\"Text\");"
+    },
+    "answer": "D",
+    "explanation": ".prepend() adds to the beginning inside the tag."
+  },
+  {
+    "id": 70,
+    "question": "Which is correct to insert content after all <div> elements?",
+    "options": {
+      "A": "$(\"div\").after(\"Text\");",
+      "B": "$(\"div\").postpend(\"Text\");",
+      "C": "$(\"div\").addafter(\"Text\");",
+      "D": "$(\"#div\").after(\"Text\");"
+    },
+    "answer": "A",
+    "explanation": ".after() places content after the closing tag of the element."
+  },
+  {
+    "id": 71,
+    "question": "Which is correct to insert content before all <div> elements?",
+    "options": {
+      "A": "$(\"div\").before(\"Text\");",
+      "B": "$(\"div\").pretpend(\"Text\");",
+      "C": "$(\"div\").addbefore(\"Text\");",
+      "D": "$(\"#div\").before(\"Text\");"
+    },
+    "answer": "A",
+    "explanation": ".before() places content before the opening tag of the element."
+  },
+  {
+    "id": 72,
+    "question": "What is the difference between remove() and empty()?",
+    "options": {
+      "A": "remove() removes selected element and children; empty() removes only children",
+      "B": "remove() removes only children; empty() removes element and children",
+      "C": "remove() removes child elements; empty() removes content of element",
+      "D": "None of the above"
+    },
+    "answer": "A",
+    "explanation": ".remove() deletes the element itself; .empty() keeps the element but clears its contents."
+  },
+  {
+    "id": 73,
+    "question": "How to remove child elements only from an element with id \"notif\"?",
+    "options": {
+      "A": "$(\"notif\").empty();",
+      "B": "$(\"#notif\").empty();",
+      "C": "$(\".notif\").empty();",
+      "D": "$(\"<notif>\").empty();"
+    },
+    "answer": "B",
+    "explanation": "Use # for ID and the .empty() method to clear children."
+  },
+  {
+    "id": 74,
+    "question": "How to remove all <p> elements with class \"prog\"?",
+    "options": {
+      "A": "$(\".prog\").remove();",
+      "B": "$(\"p\").empty(\".prog\");",
+      "C": "$(\"p\").remove(\".prog\");",
+      "D": "$(\"p.prog\").remove();"
+    },
+    "answer": "C",
+    "explanation": "You can pass a selector to .remove() to filter which elements to delete."
+  },
+  {
+    "id": 75,
+    "question": "How to remove all <pre> elements with class \"prog\" or class \"old\"?",
+    "options": {
+      "A": "$(\".prog#old\").remove();",
+      "B": "$(\"pre\").empty(\".prog\",\".old\");",
+      "C": "$(\"pre\").remove(\".prog, .old\");",
+      "D": "$(\"pre.prog.old\").remove();"
+    },
+    "answer": "C",
+    "explanation": "The selector filter can be a comma-separated list."
+  },
+  {
+    "id": 76,
+    "question": "Which method adds a CSS class to selected elements?",
+    "options": {
+      "A": "add()",
+      "B": "addClass()",
+      "C": "addClasses()",
+      "D": "AddClasses()"
+    },
+    "answer": "B",
+    "explanation": ".addClass() adds one or more classes to the selected elements."
+  },
+  {
+    "id": 77,
+    "question": "Can we add more than one CSS class using addClass()?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "A",
+    "explanation": "Yes, separate class names with spaces (e.g., .addClass(\"class1 class2\"))."
+  },
+  {
+    "id": 78,
+    "question": "Which method removes a CSS class?",
+    "options": {
+      "A": "removeCSS()",
+      "B": "removeClass()",
+      "C": "removeClasseses()",
+      "D": "RemoveClass()"
+    },
+    "answer": "B",
+    "explanation": ".removeClass() deletes specified classes from elements."
+  },
+  {
+    "id": 79,
+    "question": "Which method is used to set or get CSS style attributes?",
+    "options": {
+      "A": "cssAttribute()",
+      "B": "attribute()",
+      "C": "attr()",
+      "D": "css()"
+    },
+    "answer": "D",
+    "explanation": ".css() is the standard method for manipulating inline styles."
+  },
+  {
+    "id": 80,
+    "question": "What is the syntax to GET a CSS property value?",
+    "options": {
+      "A": "css(\"propertyname\");",
+      "B": "css(propertyname);",
+      "C": "css(\".propertyname\");",
+      "D": "css(\"#propertyname\");"
+    },
+    "answer": "A",
+    "explanation": "Pass the property name as a string to .css() to get its value."
+  },
+  {
+    "id": 81,
+    "question": "What is the syntax to SET a CSS property value?",
+    "options": {
+      "A": "css(\"propertyname\"=\"value\");",
+      "B": "css(\"propertyname\",\"value\");",
+      "C": "css(\"propertyname\":\"value\");",
+      "D": "css(\"propertyname\":=\"value\");"
+    },
+    "answer": "B",
+    "explanation": "Use two string arguments: property and value."
+  },
+  {
+    "id": 82,
+    "question": "Which is correct to set background-color and text-decoration for all <p>?",
+    "options": {
+      "A": "$(\"p\").css({\"background-color\": \"#f1f1f1\"; \"text-decoration\": \"underline\"});",
+      "B": "$(\"#p\").css({\"background-color\": \"#f1f1f1\"; \"text-decoration\": \"underline\"});",
+      "C": "$(\"p\").css({\"background-color\": \"#f1f1f1\", \"text-decoration\": \"underline\"});",
+      "D": "$(\"#p\").css({\"background-color\": \"#f1f1f1\", \"text-decoration\": \"underline\"});"
+    },
+    "answer": "C",
+    "explanation": "Pass an object with property-value pairs separated by commas."
+  },
+  {
+    "id": 83,
+    "question": "Which method gets or sets the width of an HTML element?",
+    "options": {
+      "A": "cssWidth()",
+      "B": "Csswidth()",
+      "C": "lenght()",
+      "D": "width()"
+    },
+    "answer": "D",
+    "explanation": ".width() handles the width of the element (excluding padding/border/margin)."
+  },
+  {
+    "id": 84,
+    "question": "Which method gets or sets the height of an HTML element?",
+    "options": {
+      "A": "cssHeight()",
+      "B": "CssHeight()",
+      "C": "height()",
+      "D": "getHeight()"
+    },
+    "answer": "C",
+    "explanation": ".height() handles the height of the element."
+  },
+  {
+    "id": 85,
+    "question": "Which methods include padding in the width/height calculation?",
+    "options": {
+      "A": "innerWidth() and innerHeight()",
+      "B": "width() and height()",
+      "C": "cssWidth() and cssHeight()",
+      "D": "elementWidth() and elementHeight()"
+    },
+    "answer": "A",
+    "explanation": "inner methods include the content and the padding."
+  },
+  {
+    "id": 86,
+    "question": "Which methods include padding and borders in the width/height calculation?",
+    "options": {
+      "A": "outerWidth() and outerHeight()",
+      "B": "width() and height()",
+      "C": "cssWidth() and cssHeight()",
+      "D": "elementWidth() and elementHeight()"
+    },
+    "answer": "A",
+    "explanation": "outer methods include content, padding, and borders."
+  },
+  {
+    "id": 87,
+    "question": "Which are jQuery methods for traversing UP the DOM tree?",
+    "options": {
+      "A": "parent()",
+      "B": "parents()",
+      "C": "parentsUntil()",
+      "D": "All of the above"
+    },
+    "answer": "D",
+    "explanation": "These methods all look at ancestors in the DOM tree."
+  },
+  {
+    "id": 88,
+    "question": "Which method gets the direct parent element?",
+    "options": {
+      "A": "parent()",
+      "B": "parents()",
+      "C": "parentsUntil()",
+      "D": "All of the above"
+    },
+    "answer": "A",
+    "explanation": ".parent() only goes up one level in the tree."
+  },
+  {
+    "id": 89,
+    "question": "Which method gets all ancestors up to the root (<html>)?",
+    "options": {
+      "A": "parent()",
+      "B": "parents()",
+      "C": "parentsUntil()",
+      "D": "All of the above"
+    },
+    "answer": "B",
+    "explanation": ".parents() travels up the entire hierarchy."
+  },
+  {
+    "id": 90,
+    "question": "Which method gets all ancestors between two specified elements?",
+    "options": {
+      "A": "parent()",
+      "B": "parents()",
+      "C": "parentsUntil()",
+      "D": "All of the above"
+    },
+    "answer": "C",
+    "explanation": ".parentsUntil() stops before the element specified in the argument."
+  },
+  {
+    "id": 91,
+    "question": "How to get the parent of a <pre> element?",
+    "options": {
+      "A": "$(\"pre\").parent();",
+      "B": "$(\"pre\").parents();",
+      "C": "$(\"pre\").parentsUntil();",
+      "D": "None of the above"
+    },
+    "answer": "A",
+    "explanation": "Use the tag selector and the .parent() method."
+  },
+  {
+    "id": 92,
+    "question": "Which are jQuery methods for traversing DOWN the DOM tree?",
+    "options": {
+      "A": "children()",
+      "B": "find()",
+      "C": "childrens()",
+      "D": "Both A. and B."
+    },
+    "answer": "D",
+    "explanation": ".children() and .find() look at descendants."
+  },
+  {
+    "id": 93,
+    "question": "Which method gets all direct children?",
+    "options": {
+      "A": "children()",
+      "B": "find()",
+      "C": "childrens()",
+      "D": "Both A. and B."
+    },
+    "answer": "A",
+    "explanation": ".children() only looks one level deep."
+  },
+  {
+    "id": 94,
+    "question": "Which method gets all descendants down to the last level?",
+    "options": {
+      "A": "children()",
+      "B": "find()",
+      "C": "childrens()",
+      "D": "Both A. and B."
+    },
+    "answer": "B",
+    "explanation": ".find() can search multiple levels deep using a selector."
+  },
+  {
+    "id": 95,
+    "question": "What does $(\"pre\").siblings() do?",
+    "options": {
+      "A": "Returns parents of <pre>",
+      "B": "Returns children of <pre>",
+      "C": "Returns all siblings of <pre>",
+      "D": "Returns non-relative elements"
+    },
+    "answer": "C",
+    "explanation": ".siblings() returns all elements that share the same parent as the target."
+  },
+  {
+    "id": 96,
+    "question": "How to change the color of <p> elements that are siblings of <pre>?",
+    "options": {
+      "A": "$(\"#pre\").siblings(\"p\").css({\"color\": \"red\"});",
+      "B": "$(\".pre\").siblings(\"p\").css({\"color\": \"red\"});",
+      "C": "$(\"pre\").siblings(\".p\").css({\"color\": \"red\"});",
+      "D": "$(\"pre\").siblings(\"p\").css({\"color\": \"red\"});"
+    },
+    "answer": "D",
+    "explanation": "Select the tag 'pre', find its 'p' siblings, and apply the CSS."
+  },
+  {
+    "id": 97,
+    "question": "Which method gets the next sibling element?",
+    "options": {
+      "A": "sibling()",
+      "B": "nextSibling()",
+      "C": "next()",
+      "D": "siblings()"
+    },
+    "answer": "C",
+    "explanation": ".next() returns the very next sibling in the document tree."
+  },
+  {
+    "id": 98,
+    "question": "Which method gets ALL following sibling elements?",
+    "options": {
+      "A": "siblingAll()",
+      "B": "nextSiblingAll()",
+      "C": "nextAll()",
+      "D": "siblingsAll()"
+    },
+    "answer": "C",
+    "explanation": ".nextAll() returns all siblings located after the selected element."
+  },
+  {
+    "id": 99,
+    "question": "How to get the first <h3> element if there are many?",
+    "options": {
+      "A": "$(\"h3\").first();",
+      "B": "$(\"h3\").parent();",
+      "C": "$(\"h3\").firstParent();",
+      "D": "$(\"h3\").top();"
+    },
+    "answer": "A",
+    "explanation": ".first() returns the first element of the matched set."
+  },
+  {
+    "id": 100,
+    "question": "How to get the last <h3> element if there are many?",
+    "options": {
+      "A": "$(\"h3\").last();",
+      "B": "$(\"h3\").children();",
+      "C": "$(\"h3\").lastChild();",
+      "D": "$(\"h3\").down();"
+    },
+    "answer": "A",
+    "explanation": ".last() returns the final element of the matched set."
+  }
+],
+            "json": [
+  {
+    "id": 1,
+    "question": "JSON stands for __________.",
+    "options": {
+      "A": "JavaScript Object Notation",
+      "B": "Java Object Notation",
+      "C": "JavaScript Object Normalization",
+      "D": "JavaScript Object-Oriented Notation"
+    },
+    "answer": "A",
+    "explanation": "JSON stands for JavaScript Object Notation."
+  },
+  {
+    "id": 2,
+    "question": "JSON is a _______ for storing and transporting data.",
+    "options": {
+      "A": "xml format",
+      "B": "text format",
+      "C": "JavaScript",
+      "D": "php format"
+    },
+    "answer": "B",
+    "explanation": "JSON is a text format for storing and transporting data."
+  },
+  {
+    "id": 3,
+    "question": "The JSON syntax is a subset of the _______ syntax.",
+    "options": {
+      "A": "Ajax",
+      "B": "Php",
+      "C": "HTML",
+      "D": "JavaScript"
+    },
+    "answer": "D",
+    "explanation": "The JSON syntax is a subset of the JavaScript syntax."
+  },
+  {
+    "id": 4,
+    "question": "Who is the creator of JSON?",
+    "options": {
+      "A": "Alvin Alexander",
+      "B": "Rasmus Lerdorf",
+      "C": "Douglas Crockford",
+      "D": "Jesse James Garrett"
+    },
+    "answer": "C",
+    "explanation": "Douglas Crockford is the creator of JSON."
+  },
+  {
+    "id": 5,
+    "question": "In the JSON syntax, data is separated by _______.",
+    "options": {
+      "A": "Semicolons",
+      "B": "Colons",
+      "C": "Commas",
+      "D": "Hyper"
+    },
+    "answer": "C",
+    "explanation": "In the JSON syntax, data is separated by commas."
+  },
+  {
+    "id": 6,
+    "question": "In the JSON syntax, an array is written within _______.",
+    "options": {
+      "A": "Square brackets",
+      "B": "Curly braces",
+      "C": "Parentheses",
+      "D": "None of the above"
+    },
+    "answer": "A",
+    "explanation": "In the JSON syntax, arrays are written within square brackets []."
+  },
+  {
+    "id": 7,
+    "question": "What are the features of JSON?",
+    "options": {
+      "A": "Simplicity",
+      "B": "Openness",
+      "C": "Self-Describing",
+      "D": "Internationalization",
+      "E": "Extensibility",
+      "F": "Interoperability",
+      "G": "All of the above"
+    },
+    "answer": "G",
+    "explanation": "JSON features include simplicity, openness, self-description, internationalization, extensibility, and interoperability."
+  },
+  {
+    "id": 8,
+    "question": "Which is the correct symbol to insert a comment in JSON?",
+    "options": {
+      "A": "//",
+      "B": "/*…*/",
+      "C": "",
+      "D": "JSON doesn't support the comments"
+    },
+    "answer": "D",
+    "explanation": "Standard JSON does not support comments. To include information, you must add it as an extra data attribute."
+  },
+  {
+    "id": 9,
+    "question": "In the JSON syntax, data is in _______ pairs.",
+    "options": {
+      "A": "class/object",
+      "B": "name/value",
+      "C": "datatype/variable",
+      "D": "value/="
+    },
+    "answer": "B",
+    "explanation": "In the JSON syntax, data is in name/value (or key/value) pairs."
+  },
+  {
+    "id": 10,
+    "question": "JSON names (keys) require double quotes?",
+    "options": {
+      "A": "True",
+      "B": "False"
+    },
+    "answer": "A",
+    "explanation": "Unlike JavaScript objects where keys can sometimes be unquoted, JSON keys MUST use double quotes."
+  },
+  {
+    "id": 11,
+    "question": "JSON names (keys) must be strings?",
+    "options": {
+      "A": "True",
+      "B": "False"
+    },
+    "answer": "A",
+    "explanation": "In JSON, keys must always be strings wrapped in double quotes."
+  },
+  {
+    "id": 12,
+    "question": "What is the correct syntax of writing a JSON name/value pair, where the value is of string type?",
+    "options": {
+      "A": "\"name\": \"value\"",
+      "B": "\"name\" : value",
+      "C": "\"name\" : 'value'",
+      "D": "'name' : 'value'"
+    },
+    "answer": "A",
+    "explanation": "The correct syntax uses double quotes for both the key and the string value."
+  },
+  {
+    "id": 13,
+    "question": "What is the file type for JSON files?",
+    "options": {
+      "A": ".jsn",
+      "B": ".js",
+      "C": ".json",
+      "D": "jso"
+    },
+    "answer": "C",
+    "explanation": "The standard file extension for JSON files is .json."
+  },
+  {
+    "id": 14,
+    "question": "What is the MIME type for JSON text?",
+    "options": {
+      "A": "application/json",
+      "B": "application/jsn",
+      "C": "xml/json",
+      "D": "xml/jsn"
+    },
+    "answer": "A",
+    "explanation": "The MIME type for JSON text is application/json."
+  },
+  {
+    "id": 15,
+    "question": "Which is not a JSON data type?",
+    "options": {
+      "A": "number",
+      "B": "string",
+      "C": "array",
+      "D": "date"
+    },
+    "answer": "D",
+    "explanation": "Standard JSON does not have a 'date' type. Dates are typically stored as strings or numbers."
+  },
+  {
+    "id": 16,
+    "question": "Is 'undefined' a valid data type in JSON?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "B",
+    "explanation": "No, 'undefined' is not a valid JSON value. If you need a 'no value' state, use 'null'."
+  },
+  {
+    "id": 17,
+    "question": "Which is the correct example of a JSON object with name, age, and city?",
+    "options": {
+      "A": "{ \"record\":{\"name\":\"Alex\", \"age\":21, \"city\":\"London\"} }",
+      "B": "{ \"record\"={\"name\":\"Alex\", \"age\":21, \"city\":\"London\"} }",
+      "C": "{ \"record\":{\"name\":Alex, \"age\":21, \"city\":London} }",
+      "D": "{ record :{\"name\":\"Alex\", \"age\":21, \"city\":\"London\"} }"
+    },
+    "answer": "A",
+    "explanation": "The correct format uses double quotes for keys and string values, and uses colons to separate keys from values."
+  },
+  {
+    "id": 18,
+    "question": "Which of these is an example of a proper JSON array?",
+    "options": {
+      "A": "{ students:[\"Alex\",\"Alvin\", \"Bobby\"] }",
+      "B": "{ students=[\"Alex\", \"Alvin\", \"Bobby\"] }",
+      "C": "{ \"students\":[\"Alex\", \"Alvin\", \"Bobby\"] }",
+      "D": "{ \"students\":[{\"Alex\", \"Alvin\", \"Bobby\"]} }"
+    },
+    "answer": "C",
+    "explanation": "This example correctly quotes the key and uses square brackets for the array list."
+  },
+  {
+    "id": 19,
+    "question": "In the statement {\"student\":{\"name\":\"Alvin\", \"age\":21, \"city\":\"Mumbai\"}}, what is the type of \"student\"?",
+    "options": {
+      "A": "String",
+      "B": "Array",
+      "C": "Object",
+      "D": "Class"
+    },
+    "answer": "C",
+    "explanation": "Since the value associated with 'student' is wrapped in curly braces {}, it is an object."
+  },
+  {
+    "id": 20,
+    "question": "Values in JSON can be null?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "A",
+    "explanation": "Yes, 'null' is one of the standard data types supported in JSON."
+  },
+  {
+    "id": 21,
+    "question": "How do you create a JSON Boolean object?",
+    "options": {
+      "A": "{\"name\"=true/false}",
+      "B": "{'name':true/false}",
+      "C": "{\"name\":true}",
+      "D": "{name:true/false}"
+    },
+    "answer": "C",
+    "explanation": "JSON booleans are written as 'true' or 'false' without quotes."
+  },
+  {
+    "id": 22,
+    "question": "A common use of JSON is __________.",
+    "options": {
+      "A": "to update data into the database",
+      "B": "to retrieve data from the database",
+      "C": "to exchange data to/from a web server",
+      "D": "None of the above"
+    },
+    "answer": "C",
+    "explanation": "JSON is primarily used as a lightweight format for transferring data between servers and clients."
+  },
+  {
+    "id": 23,
+    "question": "Which function is used to convert text into a JavaScript object?",
+    "options": {
+      "A": "JSON.parse()",
+      "B": "string.parse()",
+      "C": "object.parse()",
+      "D": "All of the above"
+    },
+    "answer": "A",
+    "explanation": "JSON.parse() takes a JSON string and turns it into a JavaScript object."
+  },
+  {
+    "id": 24,
+    "question": "Which function is used to convert a JavaScript object into a string?",
+    "options": {
+      "A": "JSON.string()",
+      "B": "JSON.stringify()",
+      "C": "JSON.ToString()",
+      "D": "All of the above"
+    },
+    "answer": "B",
+    "explanation": "JSON.stringify() takes a JavaScript object and returns it as a JSON string."
+  },
+  {
+    "id": 25,
+    "question": "Which is the correct statement to convert a JavaScript array into a JSON string?",
+    "options": {
+      "A": "const json_arr = JSON.string(arr);",
+      "B": "const json_arr = JSON.ToString(arr);",
+      "C": "const json_arr = JSON.ArrayToString(arr);",
+      "D": "const json_arr = JSON.stringify(arr);"
+    },
+    "answer": "D",
+    "explanation": "JSON.stringify() works on both objects and arrays to create strings."
+  },
+  {
+    "id": 26,
+    "question": "Which PHP function is used to convert PHP objects into JSON?",
+    "options": {
+      "A": "json_encode()",
+      "B": "phpjson_encode()",
+      "C": "json_string()",
+      "D": "json_object()"
+    },
+    "answer": "A",
+    "explanation": "In PHP, json_encode() is the built-in function to generate JSON output."
+  },
+  {
+    "id": 27,
+    "question": "Which PHP function is used to convert a JSON string into a PHP object/array?",
+    "options": {
+      "A": "json_decode()",
+      "B": "phpjson_decode()",
+      "C": "json_string()",
+      "D": "json_object()"
+    },
+    "answer": "A",
+    "explanation": "In PHP, json_decode() is used to parse incoming JSON data."
+  },
+  {
+    "id": 28,
+    "question": "_________ is a method for sending JSON data without worrying about cross-domain issues.",
+    "options": {
+      "A": "JSON",
+      "B": "json",
+      "C": "JSONP",
+      "D": "JSONP_Encode()"
+    },
+    "answer": "C",
+    "explanation": "JSONP (JSON with Padding) is a historical method used to request data from a server in a different domain."
+  },
+  {
+    "id": 29,
+    "question": "JSONP stands for _______.",
+    "options": {
+      "A": "JSON with Packing",
+      "B": "JSON with Padding",
+      "C": "JSON with Parsing",
+      "D": "JSON with Prefix"
+    },
+    "answer": "B",
+    "explanation": "JSONP stands for JSON with Padding."
+  },
+  {
+    "id": 30,
+    "question": "Does JSON support Unicode Characters?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "A",
+    "explanation": "Yes, JSON strings can contain any Unicode character."
+  },
+  {
+    "id": 31,
+    "question": "Which of the following code will throw an error?",
+    "options": {
+      "A": "JSON.parse('{\"name\":\"John\"}');",
+      "B": "JSON.parse(null);",
+      "C": "JSON.parse(undefined);",
+      "D": "JSON.parse('[]');"
+    },
+    "answer": "C",
+    "explanation": "JSON.parse(undefined) will throw a SyntaxError because 'undefined' is not a valid JSON string."
+  },
+  {
+    "id": 32,
+    "question": "What are the parameters of the method JSON.parse()?",
+    "options": {
+      "A": "Text",
+      "B": "Reviver",
+      "C": "Object",
+      "D": "Both Text and Reviver"
+    },
+    "answer": "D",
+    "explanation": "JSON.parse() accepts the JSON string (Text) and an optional function (Reviver) to transform the results."
+  },
+  {
+    "id": 33,
+    "question": "The order of JSON objects is always preserved?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "A",
+    "explanation": "Yes, while some systems vary, standard JSON objects typically maintain the order of keys as written."
+  },
+  {
+    "id": 34,
+    "question": "How do you represent a JSON array of strings?",
+    "options": {
+      "A": "{ \"days\" : { \"SUN\" , \"MON\" } }",
+      "B": "{ \"days\" = [ \"SUN\" , \"MON\" ] }",
+      "C": "{ \"days\" = { \"SUN\" , \"MON\" } }",
+      "D": "{ \"days\" : [ \"SUN\" , \"MON\", \"TUE\", \"WED\", \"THU\", \"FRI\", \"SAT\" ] }"
+    },
+    "answer": "D",
+    "explanation": "The colon separates the key from the array, and square brackets wrap the string list."
+  },
+  {
+    "id": 35,
+    "question": "How do you represent a JSON array of objects?",
+    "options": {
+      "A": "{\"students\": {{\"name\":\"Alvin\"}, {\"name\":\"Alex\"}} }",
+      "B": "{\"students\"= [{\"name\":\"Alvin\"}, {\"name\":\"Alex\"}] }",
+      "C": "{\"students\"= {{\"name\":\"Alvin\"}, {\"name\":\"Alex\"}} }",
+      "D": "{\"students\": [{\"name\":\"Alvin\", \"age\":21, \"city\":\"Mumbai\"}, {\"name\":\"Alex\", \"age\":24, \"city\":\"Delhi\"}] }"
+    },
+    "answer": "D",
+    "explanation": "This represents an array (square brackets) where each element is an object (curly braces)."
+  },
+  {
+    "id": 36,
+    "question": "JSON array elements can be accessed by _______.",
+    "options": {
+      "A": "Name",
+      "B": "Key",
+      "C": "Value",
+      "D": "Index"
+    },
+    "answer": "D",
+    "explanation": "Array elements are accessed by their numerical position (Index), starting at 0."
+  },
+  {
+    "id": 37,
+    "question": "In the statement {\"sports\":{\"type\":\"cricket\"}}, what is the type of \"sports\"?",
+    "options": {
+      "A": "string",
+      "B": "object",
+      "C": "class",
+      "D": "attribute"
+    },
+    "answer": "B",
+    "explanation": "The value of 'sports' is enclosed in curly braces, defining it as an object."
+  },
+  {
+    "id": 38,
+    "question": "In the statement {\"age\": 21}, what is the data type of the value 21?",
+    "options": {
+      "A": "number",
+      "B": "int",
+      "C": "integer",
+      "D": "long"
+    },
+    "answer": "A",
+    "explanation": "In JSON, all numerical values fall under the 'number' data type."
+  },
+  {
+    "id": 39,
+    "question": "In the statement [\"Alex\", \"Alvin\"], what data type is encoded in the outermost component?",
+    "options": {
+      "A": "object",
+      "B": "array",
+      "C": "string",
+      "D": "XML"
+    },
+    "answer": "B",
+    "explanation": "Square brackets define an array as the root/outermost component."
+  },
+  {
+    "id": 40,
+    "question": "Which number types are available in JavaScript but not supported in JSON?",
+    "options": {
+      "A": "Fractional and Rational",
+      "B": "Infinity and Rational",
+      "C": "Rational and Irrational",
+      "D": "Infinity and NaN"
+    },
+    "answer": "D",
+    "explanation": "JSON does not support the special numerical values Infinity or NaN."
+  }
+],
+            "ajax": [
+  {
+    "id": 1,
+    "question": "Ajax is used for creating _______.",
+    "options": {
+      "A": "Web applications",
+      "B": "Desktop applications",
+      "C": "System applications",
+      "D": "Both A. and B."
+    },
+    "answer": "A",
+    "explanation": "Ajax is used for creating better, faster, and more interactive web applications with the help of XML, HTML, CSS, and JavaScript."
+  },
+  {
+    "id": 2,
+    "question": "Ajax stands for ________.",
+    "options": {
+      "A": "Asynchronous JavaScript and XML",
+      "B": "Asynchronous JSON and XML",
+      "C": "Asynchronous Java and XML",
+      "D": "Asynchronous JavaScript and XMLHttpRequest"
+    },
+    "answer": "A",
+    "explanation": "AJAX stands for Asynchronous JavaScript and XML."
+  },
+  {
+    "id": 3,
+    "question": "Which are the two major features of AJAX?",
+    "options": {
+      "A": "Make requests to the server without reloading the page",
+      "B": "Receive and work with data from the server",
+      "C": "Make requests to the server with reloading the page",
+      "D": "Only receive the data from the server"
+    },
+    "answer": "A & B",
+    "explanation": "The two major features of AJAX are making requests to the server without reloading the page and receiving/working with data from the server."
+  },
+  {
+    "id": 4,
+    "question": "What server support Ajax?",
+    "options": {
+      "A": "WWW",
+      "B": "SMTP",
+      "C": "HTTP",
+      "D": "All of the above"
+    },
+    "answer": "C",
+    "explanation": "HTTP servers support Ajax requests."
+  },
+  {
+    "id": 5,
+    "question": "Which of the following feature makes the Ajax unique?",
+    "options": {
+      "A": "It can work with all the databases",
+      "B": "It is a server-side application can also be used to create servers",
+      "C": "It can use Python & C++ for programming",
+      "D": "It makes data requests asynchronously"
+    },
+    "answer": "D",
+    "explanation": "Ajax makes data requests asynchronously – it's a feature that makes Ajax unique."
+  },
+  {
+    "id": 6,
+    "question": "Ajax sends data to a web server _______.",
+    "options": {
+      "A": "in the background",
+      "B": "before loading the page",
+      "C": "with reloading the page",
+      "D": "All of the above"
+    },
+    "answer": "A",
+    "explanation": "Ajax sends data to a web server in the background so the user can continue interacting with the page."
+  },
+  {
+    "id": 7,
+    "question": "Ajax updates a web page _______ reloading the page.",
+    "options": {
+      "A": "with",
+      "B": "without"
+    },
+    "answer": "B",
+    "explanation": "Ajax updates parts of a web page without a full page reload."
+  },
+  {
+    "id": 8,
+    "question": "How many types of triggers are present in update panel?",
+    "options": {
+      "A": "one",
+      "B": "two",
+      "C": "three",
+      "D": "four"
+    },
+    "answer": "B",
+    "explanation": "There are two types of triggers present in an update panel."
+  },
+  {
+    "id": 9,
+    "question": "Which are the triggers present in update panel?",
+    "options": {
+      "A": "PostTrigger and AsyncPostTrigger",
+      "B": "PostBackTrigger and SyncPostBackTrigger",
+      "C": "SyncPostBackTrigger and AsyncPostBackTrigger",
+      "D": "PostBackTrigger and AsyncPostBackTrigger"
+    },
+    "answer": "D",
+    "explanation": "The two types of triggers are PostBackTrigger and AsyncPostBackTrigger."
+  },
+  {
+    "id": 10,
+    "question": "Why PostBackTrigger is used in update panel?",
+    "options": {
+      "A": "Specifies a control and event that will cause a full-page update",
+      "B": "Specifies a control and event that will cause a partial page update",
+      "C": "Specifies a control and event that will cause a full web application update",
+      "D": "Specifies a control and event that will cause a full web application refresh"
+    },
+    "answer": "A",
+    "explanation": "The PostBackTrigger trigger is used for specifying a control and event that will cause a full-page update."
+  },
+  {
+    "id": 11,
+    "question": "Why AsyncPostBackTrigger is used in update panel?",
+    "options": {
+      "A": "Specifies a control and event that will cause a full-page update",
+      "B": "Specifies a control and event that will cause a partial page update",
+      "C": "Specifies a control and event that will cause a full web application update",
+      "D": "Specifies a control and event that will cause a full web application refresh"
+    },
+    "answer": "B",
+    "explanation": "The AsyncPostBackTrigger trigger is used for specifying a control and event that will cause a partial page update."
+  },
+  {
+    "id": 12,
+    "question": "Which formats are supported by Ajax to send and receive information?",
+    "options": {
+      "A": "JSON, XML, HTML, SQL, MySQL, and Text Files",
+      "B": "JSON, XML, HTML, and Text Files",
+      "C": "JSON, XML, HTML, NoSQL, and Oracle",
+      "D": "JAVA, JSON, XML, HTML, Oracle, and Text Files"
+    },
+    "answer": "B",
+    "explanation": "Ajax can send and receive information in various formats, including JSON, XML, HTML, and text files."
+  },
+  {
+    "id": 13,
+    "question": "Ajax technologies include ________.",
+    "options": {
+      "A": "HTML/XHTML and CSS",
+      "B": "DOM",
+      "C": "XML or JSON",
+      "D": "XMLHttpRequest",
+      "E": "JavaScript",
+      "F": "All of the above"
+    },
+    "answer": "F",
+    "explanation": "Ajax is a combination of HTML, CSS, DOM, XML/JSON, XMLHttpRequest, and JavaScript."
+  },
+  {
+    "id": 14,
+    "question": "Which technologies give Ajax its name?",
+    "options": {
+      "A": "Net and XML",
+      "B": "ASP and XML",
+      "C": "Asynchronous JavaScript, CSS, ASP, and XML",
+      "D": "Asynchronous JavaScript and XML"
+    },
+    "answer": "D",
+    "explanation": "The combination of Asynchronous JavaScript and XML give Ajax its name."
+  },
+  {
+    "id": 15,
+    "question": "Which company made Ajax popular?",
+    "options": {
+      "A": "Oracle",
+      "B": "Google",
+      "C": "Microsoft",
+      "D": "Facebook"
+    },
+    "answer": "B",
+    "explanation": "AJAX was made popular in 2005 by Google, with products like Google Suggest and Gmail."
+  },
+  {
+    "id": 16,
+    "question": "Ajax is about updating ________, without reloading the full-page.",
+    "options": {
+      "A": "parts of a web page",
+      "B": "parts of a database records",
+      "C": "parts of a HTML tags dynamically",
+      "D": "parts of a CSS classes dynamically"
+    },
+    "answer": "A",
+    "explanation": "Ajax is about updating parts of a web page, without reloading the full-page."
+  },
+  {
+    "id": 17,
+    "question": "What are the advantages of Ajax?",
+    "options": {
+      "A": "Bandwidth utilization",
+      "B": "More interactive",
+      "C": "Speeder retrieval of data",
+      "D": "All of the above"
+    },
+    "answer": "D",
+    "explanation": "Advantages include Bandwidth utilization, being more interactive, and faster data retrieval."
+  },
+  {
+    "id": 18,
+    "question": "What is an update panel in Ajax?",
+    "options": {
+      "A": "a server control used to update the specified portion of a web page",
+      "B": "server control used to update the full-page after reloading the page",
+      "C": "a dashboard used to update the specified portion of a web page",
+      "D": "None of the above"
+    },
+    "answer": "C",
+    "explanation": "In Ajax, an Update panel is a control used to update specific portions of a web page asynchronously."
+  },
+  {
+    "id": 19,
+    "question": "Which object can be used to exchange data with a server behind the scenes?",
+    "options": {
+      "A": "XMLHttpRequest",
+      "B": "HttpsRequest",
+      "C": "JSONHttpRequest",
+      "D": "All of the above"
+    },
+    "answer": "A",
+    "explanation": "The XMLHttpRequest object is the core of AJAX, used to exchange data with a server behind the scenes."
+  },
+  {
+    "id": 20,
+    "question": "What is the correct syntax to create an XMLHttpRequest object?",
+    "options": {
+      "A": "XMLHttpRequest() variable",
+      "B": "XMLHttpRequest() variable;",
+      "C": "variable = new XMLHttpRequest()",
+      "D": "variable = new XMLHttpRequest();"
+    },
+    "answer": "D",
+    "explanation": "The correct JavaScript syntax is: variable = new XMLHttpRequest();"
+  },
+  {
+    "id": 21,
+    "question": "Which method cancels the current request?",
+    "options": {
+      "A": "cancel()",
+      "B": "abort()",
+      "C": "stop()",
+      "D": "pause()"
+    },
+    "answer": "B",
+    "explanation": "The abort() method is used to cancel the current HTTP request."
+  },
+  {
+    "id": 22,
+    "question": "Which method returns the header information?",
+    "options": {
+      "A": "getAllResponseHeaders()",
+      "B": "getResponseHeaders()",
+      "C": "getHeaderInformation()",
+      "D": "getAllHeaderInformations()"
+    },
+    "answer": "A",
+    "explanation": "The getAllResponseHeaders() method returns all the response headers as a string."
+  },
+  {
+    "id": 23,
+    "question": "Which method returns specific header information?",
+    "options": {
+      "A": "getResponseHeader()",
+      "B": "getSpecifcHeader()",
+      "C": "getHeaderOnly()",
+      "D": "getHeaderInfo()"
+    },
+    "answer": "A",
+    "explanation": "The getResponseHeader() method is used to get specific header information."
+  },
+  {
+    "id": 24,
+    "question": "Which method adds a label/value pair to the header to be sent?",
+    "options": {
+      "A": "getRequestHeader()",
+      "B": "setAllRequestHeader()",
+      "C": "setRequestHeader()",
+      "D": "getAllRequestHeader()"
+    },
+    "answer": "C",
+    "explanation": "The setRequestHeader() method adds a specific HTTP header to the request."
+  },
+  {
+    "id": 25,
+    "question": "Which property holds the status of the XMLHttpRequest?",
+    "options": {
+      "A": "readyState",
+      "B": "holdState",
+      "C": "pauseState",
+      "D": "stopState"
+    },
+    "answer": "A",
+    "explanation": "The readyState property holds the status of the XMLHttpRequest (0 to 4)."
+  },
+  {
+    "id": 26,
+    "question": "Which property returns the response data as a string?",
+    "options": {
+      "A": "getText",
+      "B": "getResponseText",
+      "C": "responseText",
+      "D": "responseAllText"
+    },
+    "answer": "C",
+    "explanation": "The responseText property returns the server response as a text string."
+  },
+  {
+    "id": 27,
+    "question": "Which property returns the response data as XML data?",
+    "options": {
+      "A": "getXML",
+      "B": "getResponseXML",
+      "C": "responseXML",
+      "D": "responseAllXML"
+    },
+    "answer": "C",
+    "explanation": "The responseXML property returns the response data as XML."
+  },
+  {
+    "id": 28,
+    "question": "Which property returns the status-number of a request?",
+    "options": {
+      "A": "statusText",
+      "B": "statusXML",
+      "C": "status-number",
+      "D": "status"
+    },
+    "answer": "D",
+    "explanation": "The status property returns the numeric HTTP status code (e.g., 200, 404)."
+  },
+  {
+    "id": 29,
+    "question": "Which property returns the status-text?",
+    "options": {
+      "A": "statusText",
+      "B": "statusXML",
+      "C": "status-number",
+      "D": "status"
+    },
+    "answer": "A",
+    "explanation": "The statusText property returns the status text (e.g., 'OK' or 'Not Found')."
+  },
+  {
+    "id": 30,
+    "question": "'GET is simpler and faster than POST.' – Is this statement true?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "A",
+    "explanation": "Yes, GET is generally considered simpler and faster than POST for many small requests."
+  },
+  {
+    "id": 31,
+    "question": "Which is the correct syntax to add HTTP headers to the request?",
+    "options": {
+      "A": "setRequestHeader(value, header)",
+      "B": "setAllRequestHeader(value, header)",
+      "C": "setRequestHeader(header, value)",
+      "D": "setAllRequestHeader(header, value)"
+    },
+    "answer": "C",
+    "explanation": "The syntax is setRequestHeader(header, value)."
+  },
+  {
+    "id": 32,
+    "question": "How to convert an asynchronous request to a synchronous request in the open() method?",
+    "options": {
+      "A": "Convert the third parameter to 'false'",
+      "B": "Convert the third parameter to 'sync'",
+      "C": "Convert the first parameter to 'sync_GET'",
+      "D": "All of the above"
+    },
+    "answer": "A",
+    "explanation": "To execute a synchronous request, change the third parameter of the open() method to false."
+  },
+  {
+    "id": 33,
+    "question": "Which are the two properties to hold the status of XMLHttpRequest?",
+    "options": {
+      "A": "status and statusText",
+      "B": "statusNum and statusText",
+      "C": "statusId and statusText",
+      "D": "None of the above"
+    },
+    "answer": "A",
+    "explanation": "The status and statusText properties are used to hold the status of the XMLHttpRequest object."
+  },
+  {
+    "id": 34,
+    "question": "If the value of status property is 404, what does it mean?",
+    "options": {
+      "A": "OK",
+      "B": "Forbidden",
+      "C": "Method Not Allowed",
+      "D": "Page not found"
+    },
+    "answer": "D",
+    "explanation": "HTTP status code 404 represents 'Page not found'."
+  },
+  {
+    "id": 35,
+    "question": "The ________ function is called every time the readyState changes.",
+    "options": {
+      "A": "getreadystatechange",
+      "B": "onreadystatechange",
+      "C": "onsetreadystatechange",
+      "D": "toreadystatechange"
+    },
+    "answer": "B",
+    "explanation": "The onreadystatechange event handler is called whenever the readyState property changes."
+  }
+],
+            "reactjs": [
+  {
+    "id": 1,
+    "question": "React is also known as _______.",
+    "options": {
+      "A": "ReactJS",
+      "B": "js",
+      "C": "Both A. and B.",
+      "D": "None of these"
+    },
+    "answer": "C",
+    "explanation": "React is commonly referred to as both React.js and ReactJS."
+  },
+  {
+    "id": 2,
+    "question": "React is a _______.",
+    "options": {
+      "A": "Web development Framework",
+      "B": "JavaScript Library",
+      "C": "jQuery",
+      "D": "Web Server"
+    },
+    "answer": "B",
+    "explanation": "React is a declarative, efficient, and flexible JavaScript library for building user interfaces."
+  },
+  {
+    "id": 3,
+    "question": "Which ReactJS function renders HTML to the web page?",
+    "options": {
+      "A": "render()",
+      "B": "ReactDOM.render()",
+      "C": "renders()",
+      "D": "ReactDOM.renders()"
+    },
+    "answer": "B",
+    "explanation": "In standard React web development, ReactDOM.render() is the function that takes React elements and places them into the DOM."
+  },
+  {
+    "id": 4,
+    "question": "JSX stands for _______.",
+    "options": {
+      "A": "JSON",
+      "B": "JSON XML",
+      "C": "JavaScript XML",
+      "D": "JavaScript and AngularJS"
+    },
+    "answer": "C",
+    "explanation": "JSX stands for JavaScript XML. It allows us to write HTML directly in our React code."
+  },
+  {
+    "id": 5,
+    "question": "JSX allows us to write _______.",
+    "options": {
+      "A": "jQuery in React",
+      "B": "Angular Code in React",
+      "C": "MySQL in React",
+      "D": "HTML in React"
+    },
+    "answer": "D",
+    "explanation": "JSX makes it easier to write and add HTML in React by converting HTML tags into react elements."
+  },
+  {
+    "id": 6,
+    "question": "What is the correct syntax to write an expression in JSX?",
+    "options": {
+      "A": "[ expression ]",
+      "B": "{ expression }",
+      "C": "{{ expression }}",
+      "D": "_expression"
+    },
+    "answer": "B",
+    "explanation": "Expressions in JSX must be wrapped in curly braces { }."
+  },
+  {
+    "id": 7,
+    "question": "A class component must include the _______ statement.",
+    "options": {
+      "A": "extends React.Component",
+      "B": "extends React",
+      "C": "extends Component",
+      "D": "extends React.Component.All"
+    },
+    "answer": "A",
+    "explanation": "To create a class component, you must extend the base React.Component class to inherit React's lifecycle methods."
+  },
+  {
+    "id": 8,
+    "question": "What are Props?",
+    "options": {
+      "A": "Props are arguments passed into React components",
+      "B": "Props are functions in the ReactJS",
+      "C": "Props are used to returns multiple values from the function",
+      "D": "All of the above"
+    },
+    "answer": "A",
+    "explanation": "Props (properties) are the mechanism for passing data from a parent component to a child component."
+  },
+  {
+    "id": 9,
+    "question": "What does props stand for?",
+    "options": {
+      "A": "Proper Arguments",
+      "B": "Properties",
+      "C": "Proper Return Values",
+      "D": "All of the above"
+    },
+    "answer": "B",
+    "explanation": "Props is a shorthand for 'properties'."
+  },
+  {
+    "id": 10,
+    "question": "Which ReactJS command is used to create a new application?",
+    "options": {
+      "A": "create-react-app",
+      "B": "new-react-app",
+      "C": "create-new-react-app",
+      "D": "react-app"
+    },
+    "answer": "A",
+    "explanation": "create-react-app is the officially supported way to create single-page React applications."
+  },
+  {
+    "id": 11,
+    "question": "Which ReactJS command is used to set up everything you need to run a React Application?",
+    "options": {
+      "A": "create-react-app",
+      "B": "new-react-app",
+      "C": "create-new-react-app",
+      "D": "react-app"
+    },
+    "answer": "A",
+    "explanation": "The create-react-app tool configures the build tools, dev server, and structure for a React project automatically."
+  },
+  {
+    "id": 12,
+    "question": "How to install create-react-app and create a project named my-app?",
+    "options": {
+      "A": "npx create-react-app -new my-app",
+      "B": "npx create-react-app -app my-app",
+      "C": "npx new-react-app my-app",
+      "D": "npx create-react-app my-app"
+    },
+    "answer": "D",
+    "explanation": "The command 'npx create-react-app <name>' creates a new project directory with all necessary files."
+  },
+  {
+    "id": 13,
+    "question": "ES6 stands for _______.",
+    "options": {
+      "A": "ECMAScript 6",
+      "B": "Extended-JavaScript Version 6",
+      "C": "Extensive-JavaScript 6",
+      "D": "Expanded-JavaScript 6"
+    },
+    "answer": "A",
+    "explanation": "ES6 is the 6th version of the ECMAScript standard, which significantly updated JavaScript in 2015."
+  },
+  {
+    "id": 14,
+    "question": "ECMAScript was created to standardize _______.",
+    "options": {
+      "A": "TypeScript",
+      "B": "Java",
+      "C": "JSON",
+      "D": "JavaScript"
+    },
+    "answer": "D",
+    "explanation": "ECMAScript is the official specification that standardizes JavaScript so that it works consistently across different browsers."
+  },
+  {
+    "id": 15,
+    "question": "In ES6 – A class is a type of _______.",
+    "options": {
+      "A": "Basic datatype",
+      "B": "Derived datatype",
+      "C": "Variable",
+      "D": "Function"
+    },
+    "answer": "D",
+    "explanation": "In JavaScript, classes are 'syntactic sugar' over the existing prototype-based inheritance. Technically, a class is a special type of function."
+  },
+  {
+    "id": 16,
+    "question": "In ES6 – Which keyword is used to initiate a class?",
+    "options": {
+      "A": "function",
+      "B": "class",
+      "C": "ReactClass",
+      "D": "ReactClassJs"
+    },
+    "answer": "B",
+    "explanation": "The 'class' keyword is used to declare a class in ES6."
+  },
+  {
+    "id": 17,
+    "question": "In ES6 – The class properties are assigned inside a _______ method.",
+    "options": {
+      "A": "props()",
+      "B": "properties()",
+      "C": "constructor()",
+      "D": "react-properties()"
+    },
+    "answer": "C",
+    "explanation": "The constructor() is a special method used for creating and initializing an object created within a class."
+  },
+  {
+    "id": 18,
+    "question": "In ES6 – Which keyword is used for class inheritance?",
+    "options": {
+      "A": "extends",
+      "B": "extend",
+      "C": "inheritance",
+      "D": "inheritances"
+    },
+    "answer": "A",
+    "explanation": "The 'extends' keyword is used in class declarations to create a class that is a child of another class."
+  },
+  {
+    "id": 19,
+    "question": "In ES6 – What is the correct syntax of class inheritance?",
+    "options": {
+      "A": "class class1 extends class2{...}",
+      "B": "class class1 extends | class2{...}",
+      "C": "class class1 | extends class2{...}",
+      "D": "class class1 | extends | class2{...}"
+    },
+    "answer": "A",
+    "explanation": "The syntax is 'class SubClass extends ParentClass'."
+  },
+  {
+    "id": 20,
+    "question": "In ES6 – Which method refers to the parent class?",
+    "options": {
+      "A": "parent()",
+      "B": "super()",
+      "C": "top()",
+      "D": "main()"
+    },
+    "answer": "B",
+    "explanation": "The super() method is used to call the constructor of the parent class and to access parent properties/methods."
+  },
+  {
+    "id": 21,
+    "question": "In ES6 – Why are arrow functions used?",
+    "options": {
+      "A": "To access pointer variables",
+      "B": "To access variables of a class",
+      "C": "Both A. and B.",
+      "D": "Write shorter function syntax"
+    },
+    "answer": "D",
+    "explanation": "Arrow functions provide a more concise way to write functions and handle 'this' context differently than regular functions."
+  },
+  {
+    "id": 22,
+    "question": "Consider the function 'hello = () => \"Hello World!\"' – is this a correct arrow function?",
+    "options": {
+      "A": "Yes, with parameters",
+      "B": "Yes, without parameters",
+      "C": "Both A. and B. are valid",
+      "D": "None of the above"
+    },
+    "answer": "C",
+    "explanation": "Arrow functions are valid both with and without parameters."
+  },
+  {
+    "id": 23,
+    "question": "Which is the correct arrow function to add two numbers?",
+    "options": {
+      "A": "add = (a,b) => a+b;",
+      "B": "add = (a,b) => { return a+b; }",
+      "C": "Neither",
+      "D": "Both A. and B."
+    },
+    "answer": "D",
+    "explanation": "If an arrow function has only one expression, you can omit the curly braces and the 'return' keyword (implicit return). Otherwise, you use curly braces and 'return'."
+  },
+  {
+    "id": 24,
+    "question": "With an arrow function – the 'this' keyword represents _______.",
+    "options": {
+      "A": "Content",
+      "B": "The object that defined the arrow function",
+      "C": "Current object",
+      "D": "Child object"
+    },
+    "answer": "B",
+    "explanation": "Unlike regular functions, arrow functions do not have their own 'this'. They inherit 'this' from the enclosing lexical scope."
+  },
+  {
+    "id": 25,
+    "question": "Complete the arrow function syntax: hello = _______ \"Hello\";",
+    "options": {
+      "A": "()",
+      "B": "=>",
+      "C": "()> ",
+      "D": "() =>"
+    },
+    "answer": "D",
+    "explanation": "The complete syntax for a parameterless arrow function is () => followed by the body."
+  },
+  {
+    "id": 26,
+    "question": "In ES6 – Which are the keywords to define variables?",
+    "options": {
+      "A": "var",
+      "B": "let",
+      "C": "const",
+      "D": "All of the above"
+    },
+    "answer": "D",
+    "explanation": "ES6 introduced 'let' and 'const' to complement the existing 'var' keyword."
+  },
+  {
+    "id": 27,
+    "question": "In ES6 – var has a function scope, not a block scope?",
+    "options": {
+      "A": "True",
+      "B": "False"
+    },
+    "answer": "A",
+    "explanation": "Variables declared with 'var' are scoped to the nearest function block, whereas 'let' and 'const' are scoped to the nearest curly brace block {}."
+  },
+  {
+    "id": 28,
+    "question": "Which is used to pass data to components from outside?",
+    "options": {
+      "A": "Render with arguments",
+      "B": "props",
+      "C": "setState",
+      "D": "PropTypes"
+    },
+    "answer": "B",
+    "explanation": "Props are the inputs to a React component, passed down from a parent."
+  },
+  {
+    "id": 29,
+    "question": "In ES6 – 'let' is the block scoped version of _______.",
+    "options": {
+      "A": "const",
+      "B": "function",
+      "C": "var",
+      "D": "None of the above"
+    },
+    "answer": "C",
+    "explanation": "let and var are both used for variables that can be reassigned, but 'let' provides better scoping."
+  },
+  {
+    "id": 30,
+    "question": "In ES6 – let has a block scope.",
+    "options": {
+      "A": "True",
+      "B": "False"
+    },
+    "answer": "A",
+    "explanation": "A block is defined by { }. 'let' variables only exist inside that block."
+  },
+  {
+    "id": 31,
+    "question": "In ES6 – Which keyword is used to define a constant?",
+    "options": {
+      "A": "var",
+      "B": "const",
+      "C": "let",
+      "D": "constant"
+    },
+    "answer": "B",
+    "explanation": "The 'const' keyword creates a read-only reference to a value."
+  },
+  {
+    "id": 32,
+    "question": "Which method is used to generate lists?",
+    "options": {
+      "A": "map()",
+      "B": "generate()",
+      "C": "new()",
+      "D": "maps()"
+    },
+    "answer": "A",
+    "explanation": "The map() method is used to iterate over an array and return a list of React elements (JSX)."
+  },
+  {
+    "id": 33,
+    "question": "What is the default port where create-react-app dev server runs?",
+    "options": {
+      "A": "443",
+      "B": "3030",
+      "C": "3306",
+      "D": "3000"
+    },
+    "answer": "D",
+    "explanation": "While webpack-server can run on 8080, the default for create-react-app is 3000."
+  },
+  {
+    "id": 34,
+    "question": "What are components in ReactJS?",
+    "options": {
+      "A": "Components are like functions that return HTML elements.",
+      "B": "Components are the HTML elements.",
+      "C": "Components are the set of variables defined in ReactJS.",
+      "D": "None of the above"
+    },
+    "answer": "A",
+    "explanation": "Components are independent, reusable pieces of UI that return JSX."
+  },
+  {
+    "id": 35,
+    "question": "How many types of components are there in ReactJS?",
+    "options": {
+      "A": "1",
+      "B": "2",
+      "C": "3",
+      "D": "4"
+    },
+    "answer": "B",
+    "explanation": "The two primary types are Function components and Class components."
+  },
+  {
+    "id": 36,
+    "question": "Which are the valid components in ReactJS?",
+    "options": {
+      "A": "Variable components",
+      "B": "Function components",
+      "C": "Class components",
+      "D": "Both B. and C."
+    },
+    "answer": "D",
+    "explanation": "React supports components defined as functions or ES6 classes."
+  },
+  {
+    "id": 37,
+    "question": "Which statement is required to define a class component?",
+    "options": {
+      "A": "extends React.Components",
+      "B": "imports React.Components",
+      "C": "extends React.Component",
+      "D": "imports React.Component"
+    },
+    "answer": "C",
+    "explanation": "Class components must inherit from React.Component."
+  },
+  {
+    "id": 38,
+    "question": "Which method is required inside a class component to return the UI?",
+    "options": {
+      "A": "renderDOM()",
+      "B": "renderComponent()",
+      "C": "render()",
+      "D": "draw()"
+    },
+    "answer": "C",
+    "explanation": "The render() method is the only required method in a class component."
+  },
+  {
+    "id": 39,
+    "question": "Can components be passed as props?",
+    "options": {
+      "A": "Yes",
+      "B": "No"
+    },
+    "answer": "A",
+    "explanation": "Yes, React components can receive other components (or JSX) as props, often via the 'children' prop."
+  },
+  {
+    "id": 40,
+    "question": "In ReactJS, what is State?",
+    "options": {
+      "A": "It's a temporary storage of the elements",
+      "B": "It's a state of the execution of the ReactJS application",
+      "C": "It's an internal storage of the components",
+      "D": "All of the above"
+    },
+    "answer": "C",
+    "explanation": "State is a built-in object used to store data that belongs specifically to a component and can change over time."
+  }
+]
+        };
+
+        /**********************************************************
+         * APPLICATION LOGIC
+         **********************************************************/
+        const topics = [
+            { id: 'html', name: 'HTML5', icon: 'fa-html5', color: 'text-orange-500' },
+            { id: 'css', name: 'CSS3', icon: 'fa-css3-alt', color: 'text-blue-500' },
+            { id: 'js', name: 'JavaScript', icon: 'fa-js', color: 'text-yellow-400' },
+            { id: 'jquery', name: 'jQuery', icon: 'fa-code', color: 'text-blue-400' },
+            { id: 'json', name: 'JSON', icon: 'fa-database', color: 'text-emerald-400' },
+            { id: 'ajax', name: 'AJAX', icon: 'fa-sync', color: 'text-cyan-400' },
+            { id: 'reactjs', name: 'React JS', icon: 'fa-react', color: 'text-sky-400' }
+        ];
+
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let isLocked = false;
+
+        function initTopics() {
+            const grid = document.getElementById('topic-grid');
+            topics.forEach(topic => {
+                const card = document.createElement('div');
+                card.className = 'glass-card p-8 rounded-3xl cursor-pointer hover:scale-105 hover:border-blue-500/50 transition-all duration-300 group';
+                card.innerHTML = `
+                    <div class="w-14 h-14 rounded-2xl bg-slate-800 flex items-center justify-center mb-6 group-hover:rotate-12 transition-transform">
+                        <i class="fab ${topic.icon} text-3xl ${topic.color}"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">${topic.name}</h3>
+                    <p class="text-slate-400 text-sm">Test your knowledge in ${topic.name} fundamentals.</p>
+                `;
+                card.onclick = () => startQuiz(topic.id);
+                grid.appendChild(card);
+            });
+        }
+
+        function startQuiz(topicId) {
+            currentQuestions = quizDatabase[topicId];
+            if (!currentQuestions || currentQuestions.length === 0) {
+                alert("Please add JSON data for " + topicId.toUpperCase());
+                return;
+            }
+
+            document.getElementById('topic-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('topic-badge').innerText = topicId;
+            document.getElementById('q-total').innerText = currentQuestions.length;
+            
+            currentIndex = 0;
+            score = 0;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            isLocked = false;
+            const q = currentQuestions[currentIndex];
+            
+            document.getElementById('q-current').innerText = currentIndex + 1;
+            document.getElementById('progress-bar').style.width = `${((currentIndex) / currentQuestions.length) * 100}%`;
+            document.getElementById('question-text').innerText = q.question;
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('explanation-box').classList.add('hidden');
+
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+
+            Object.entries(q.options).forEach(([key, value]) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full p-5 rounded-2xl border border-slate-700 bg-slate-800/40 text-left flex items-center hover:bg-slate-700/60';
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-lg bg-slate-700 flex items-center justify-center mr-4 text-xs font-bold">${key}</span>
+                    <span class="flex-1">${value}</span>
+                `;
+                btn.onclick = () => handleSelection(key, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function handleSelection(selectedKey, element) {
+            if (isLocked) return;
+            isLocked = true;
+
+            const q = currentQuestions[currentIndex];
+            const correctKey = q.answer;
+
+            // Check logic (handles single "A" and multiple "A & B")
+            const isCorrect = correctKey.includes(selectedKey);
+
+            if (isCorrect) {
+                element.classList.add('correct');
+                score++;
+            } else {
+                element.classList.add('wrong');
+                // Highlight the actual correct answer(s)
+                document.querySelectorAll('.option-btn').forEach(btn => {
+                    const btnKey = btn.querySelector('span').innerText;
+                    if (correctKey.includes(btnKey)) btn.classList.add('correct');
+                });
+            }
+
+            document.getElementById('explanation-text').innerText = q.explanation;
+            document.getElementById('explanation-box').classList.remove('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        document.getElementById('next-btn').onclick = () => {
+            currentIndex++;
+            if (currentIndex < currentQuestions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        };
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            const pct = (score / currentQuestions.length) * 100;
+            const icon = document.getElementById('result-icon');
+            
+            if (pct >= 80) icon.innerHTML = '🏆';
+            else if (pct >= 50) icon.innerHTML = '🥈';
+            else icon.innerHTML = '📚';
+
+            document.getElementById('final-score').innerText = `${score} / ${currentQuestions.length}`;
+            document.getElementById('result-topic').innerText = document.getElementById('topic-badge').innerText;
+        }
+
+        initTopics();
+    </script>
+</body>
+</html>
